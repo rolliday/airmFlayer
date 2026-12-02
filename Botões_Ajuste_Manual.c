@@ -26,8 +26,7 @@
 #define VENT_PADRAO   80
 
 // Assumo que não sei o que ta acontecendo, pois essa STM32CubeIDE é uma desgraça 
-void btn_init(void)
-{
+void btn_init(void){
     GPIO_InitTypeDef g = {0};
 
     __HAL_RCC_GPIOB_CLK_ENABLE();
@@ -42,8 +41,7 @@ void btn_init(void)
     HAL_GPIO_Init(GPIOB, &g);
 }
 
-uint8_t btn_pressed(uint16_t pin)
-{
+uint8_t btn_pressed(uint16_t pin){
     GPIO_PinState nivel = HAL_GPIO_ReadPin(GPIOB, pin);
     #if BTN_ACTIVE_LOW
         return (nivel == GPIO_PIN_RESET);
@@ -53,8 +51,7 @@ uint8_t btn_pressed(uint16_t pin)
 }
 
 /* retorna 1 uma única vez por clique (borda + debounce) */
-uint8_t btn_click(uint16_t pin, uint8_t *ant)
-{
+uint8_t btn_click(uint16_t pin, uint8_t *ant){
     uint8_t agora = btn_pressed(pin), clique = 0;
     if (agora && !*ant) {
         HAL_Delay(20);
@@ -65,53 +62,57 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant)
 }
 
 // Pretendo fazer as funções que acrescem ou descrescem temp e tempo 
-// Tem que desenvolver o botão de "ok", se vai ser o ligar ou se vai ser o receitas 
-uint16_t Tempo_Manual(void)
-{
-    uint8_t tempo_mais = 0, tempo_menos = 0;   // estado anterior de cada botão
+// Tem que desenvolver o botão de "ok", se vai ser o ligar ou se vai ser o receitas
+// Botei o receita por comodismo de não ter que cuidar tempo apertado 
+uint16_t Tempo_Manual(void){
+     uint8_t tempo_mais = 0, tempo_menos = 0; // estado anterior de cada botão
+     uint16_t = tempo_manual_s = 0, tempo_manual_min = 0;;
+     // mostrar no display "Tempo escolhido: /nXX min", mostrar o tempo em minutos na interface
 
-    while (1)
-    {
-        if (btn_click(BTN_MAIS_TEMPO, &tempo_mais) == 1 ) {
-            if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX)
-                tempo_manual_s += TEMPO_PASSO;
-            // aqui você pode atualizar o display com o novo valor
-        }
-
-        if (btn_click(BTN_MENOS_TEMPO, &tempo_menos) == 1 ) {
-            if (tempo_manual_s >= TEMPO_MIN + TEMPO_PASSO)
-                tempo_manual_s -= TEMPO_PASSO;
-            // aqui também
-        }
-
-        if (btn_click(BTN_RECEITA, &tempo_menos) == 1 )  
-            break;                         // confirmou: sai do loop
+     while (1)
+     {
+          if (btn_click(BTN_MAIS_TEMPO, &tempo_mais) == 1 ) {
+               if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX) 
+                    tempo_manual_s += TEMPO_PASSO;
+                    // tempo_manual_min = tempo_manual_s / 60; 
+                    // não da pra usar isso pq não tem ponto flutuante
+                    // aqui você pode atualizar o display com o novo valor
+          }
+          if (btn_click(BTN_MENOS_TEMPO, &tempo_menos) == 1 ) {
+               if (tempo_manual_s >= TEMPO_MIN + TEMPO_PASSO)
+                    tempo_manual_s -= TEMPO_PASSO;
+                    
+                    // aqui também
+          }
+          if (btn_click(BTN_RECEITA, &tempo_menos) == 1 )  
+               break;                         // confirmou: sai do loop
     }
-
-    return tempo_manual_s;
+     
+     return tempo_manual_s;
 }
 
-uint16_t Temperatura_Manual(void)
-{
-    uint8_t temp_mais = 0, temp_menos = 0;   // estado anterior de cada botão
-
-    while (1)
-    {
-        if (btn_click(BTN_MAIS_TEMP, &temp_mais) == 1) {
-            if (temp_manual_c + TEMP_PASSO <= TEMP_MAX)
-                temp_manual_c += TEMP_PASSO;
-            // aqui você pode atualizar o display com o novo valor
-        }
-
-        if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
-            if (temp_manual_c >= TEMP_MIN + TEMP_PASSO)
-                temp_manual_c -= TEMP_PASSO;
-            // aqui também
-        }
-         
-        if ((btn_click(BTN_RECEITA, &temp_menos) == 1 ) 
-            break;                         // confirmou: sai do loop
-    }
-
-    return temp_manual_c;
+uint16_t Temperatura_Manual(void){
+     uint8_t temp_mais = 0, temp_menos = 0; // estado anterior de cada botão
+     uint16_t = temp_manual_c = 0;
+     // mostrar no display "Temperatura escolhidoa: /nXX C"
+     
+     while (1)
+     {
+          if (btn_click(BTN_MAIS_TEMP, &temp_mais) == 1) {
+               if (temp_manual_c + TEMP_PASSO <= TEMP_MAX)
+                    temp_manual_c += TEMP_PASSO;
+                    // aqui você pode atualizar o display com o novo valor
+          }
+          
+          if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
+               if (temp_manual_c >= TEMP_MIN + TEMP_PASSO)
+                    temp_manual_c -= TEMP_PASSO;
+                    // aqui também
+          }
+          
+          if ((btn_click(BTN_RECEITA, &temp_menos) == 1 ) 
+               break;                         // confirmou: sai do loop
+     }
+     
+     return temp_manual_c;
 }
