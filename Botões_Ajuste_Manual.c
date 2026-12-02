@@ -65,3 +65,53 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant)
 }
 
 // Pretendo fazer as funções que acrescem ou descrescem temp e tempo 
+// Tem que desenvolver o botão de "ok", se vai ser o ligar ou se vai ser o receitas 
+uint16_t Tempo_Manual(void)
+{
+    uint8_t tempo_mais = 0, tempo_menos = 0;   // estado anterior de cada botão
+
+    while (1)
+    {
+        if (btn_click(BTN_MAIS_TEMPO, &tempo_mais) == 1 ) {
+            if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX)
+                tempo_manual_s += TEMPO_PASSO;
+            // aqui você pode atualizar o display com o novo valor
+        }
+
+        if (btn_click(BTN_MENOS_TEMPO, &tempo_menos) == 1 ) {
+            if (tempo_manual_s >= TEMPO_MIN + TEMPO_PASSO)
+                tempo_manual_s -= TEMPO_PASSO;
+            // aqui também
+        }
+
+        if (btn_click(BTN_RECEITA, &tempo_menos) == 1 )  
+            break;                         // confirmou: sai do loop
+    }
+
+    return tempo_manual_s;
+}
+
+uint16_t Temperatura_Manual(void)
+{
+    uint8_t temp_mais = 0, temp_menos = 0;   // estado anterior de cada botão
+
+    while (1)
+    {
+        if (btn_click(BTN_MAIS_TEMP, &temp_mais) == 1) {
+            if (temp_manual_c + TEMP_PASSO <= TEMP_MAX)
+                temp_manual_c += TEMP_PASSO;
+            // aqui você pode atualizar o display com o novo valor
+        }
+
+        if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
+            if (temp_manual_c >= TEMP_MIN + TEMP_PASSO)
+                temp_manual_c -= TEMP_PASSO;
+            // aqui também
+        }
+         
+        if ((btn_click(BTN_RECEITA, &temp_menos) == 1 ) 
+            break;                         // confirmou: sai do loop
+    }
+
+    return temp_manual_c;
+}
