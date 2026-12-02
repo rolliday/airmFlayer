@@ -65,8 +65,8 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant){
 // Tem que desenvolver o botão de "ok", se vai ser o ligar ou se vai ser o receitas
 // Botei o receita por comodismo de não ter que cuidar tempo apertado 
 uint16_t Tempo_Manual(void){
-     uint8_t tempo_mais = 0, tempo_menos = 0; // estado anterior de cada botão
-     uint16_t = tempo_manual_s = 0, tempo_manual_min = 0;;
+     uint8_t tempo_mais = 0, tempo_menos = 0, verif = 0; // estado anterior de cada botão
+     uint16_t tempo_manual_s = TEMPO_MIN, tempo_manual_min = TEMPO_MIN;
      // mostrar no display "Tempo escolhido: /nXX min", mostrar o tempo em minutos na interface
 
      while (1)
@@ -84,7 +84,7 @@ uint16_t Tempo_Manual(void){
                     
                     // aqui também
           }
-          if (btn_click(BTN_RECEITA, &tempo_menos) == 1 )  
+          if (btn_click(BTN_RECEITA, &verif) == 1 )  
                break;                         // confirmou: sai do loop
     }
      
@@ -92,8 +92,8 @@ uint16_t Tempo_Manual(void){
 }
 
 uint16_t Temperatura_Manual(void){
-     uint8_t temp_mais = 0, temp_menos = 0; // estado anterior de cada botão
-     uint16_t = temp_manual_c = 0;
+     uint8_t temp_mais = 0, temp_menos = 0, verif = 0; // estado anterior de cada botão
+     uint16_t temp_manual_c = TEMP_MIN;
      // mostrar no display "Temperatura escolhidoa: /nXX C"
      
      while (1)
@@ -104,13 +104,13 @@ uint16_t Temperatura_Manual(void){
                     // aqui você pode atualizar o display com o novo valor
           }
           
-          if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
+          if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1){
                if (temp_manual_c >= TEMP_MIN + TEMP_PASSO)
                     temp_manual_c -= TEMP_PASSO;
                     // aqui também
           }
           
-          if ((btn_click(BTN_RECEITA, &temp_menos) == 1 ) 
+          if ((btn_click(BTN_RECEITA, &verif) == 1 ) 
                break;                         // confirmou: sai do loop
      }
      
