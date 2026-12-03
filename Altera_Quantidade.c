@@ -5,6 +5,8 @@
 
 // %
 #define VENT_MAX  100  
+#define VENT_PASSO 5 
+#define QTG_PASSO 100
 
 // Índices das colunas 
 #define COL_QUANTIDADE  0   
@@ -63,6 +65,6 @@ uint16_t soma_velocidade(uint8_t velocidade, uint8_t acrescimo)
 }
 
 // Sendo n o numero de vezes que foi aumentado ou diminuido a quantidade 
-uint32_t tempo_com_alt_qtg = soma_tempo(Lista_de_Reeceitas[sel][COL_TEMPO], n); 
+uint32_t tempo_com_alt_qtg = soma_tempo(Lista_de_Reeceitas[sel][COL_TEMPO], n_incremento); 
 
-uint16_t ventilador_pct = soma_velocidade(Lista_de_Reeceitas[sel][COL_VELOCIDADE], n);
+uint16_t ventilador_pct = soma_velocidade(Lista_de_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
