@@ -77,7 +77,7 @@ void Exibir_Menu_Receitas(uint8_t pos) {
 uint8_t Escolhe_Receita (void) {
     uint8_t estado_sobe = 0, estado_desce = 0, verif = 0; // Para verificação de estado do botão 
     uint8_t pos = 0; 
-    bool atualizar = 1; 
+    uint8_t atualizar = 1; 
 
     while (1){
         if (atualizar) {
