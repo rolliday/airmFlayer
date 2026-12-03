@@ -1,6 +1,8 @@
 // Inicializar os botões
 
 #include "stm32f10x.h"
+#include <stdint.h>
+#include "main.h"
      
 // 1 = botão liga ao GND (pull-up interno)
 // 0 = botão liga ao 3,3 V (pull-down interno)
@@ -64,55 +66,61 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant){
 // Pretendo fazer as funções que acrescem ou descrescem temp e tempo 
 // Tem que desenvolver o botão de "ok", se vai ser o ligar ou se vai ser o receitas
 // Botei o receita por comodismo de não ter que cuidar tempo apertado 
-uint16_t Tempo_Manual(void){
-     uint8_t tempo_mais = 0, tempo_menos = 0, verif = 0; // estado anterior de cada botão
-     uint16_t tempo_manual_s = TEMPO_MIN, tempo_manual_min = TEMPO_MIN;
-     // mostrar no display "Tempo escolhido: /nXX min", mostrar o tempo em minutos na interface
 
-     while (1)
-     {
-          if (btn_click(BTN_MAIS_TEMPO, &tempo_mais) == 1 ) {
-               if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX) 
+uint16_t Tempo_Manual(void) {
+     uint8_t tempo_mais = 0, tempo_menos = 0, verif = 0;
+     uint16_t tempo_manual_s = TEMPO_MIN;
+     uint8_t atualizar = 1;
+
+     while (1) {
+          if (atualizar) {
+               // Exiba aqui no LCD: tempo_manual em minutos
+               atualizar = 0;
+          }
+          if (btn_click(BTN_MAIS_TEMPO, &tempo_mais) == 1) {
+               if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX) {
                     tempo_manual_s += TEMPO_PASSO;
-                    // tempo_manual_min = tempo_manual_s / 60; 
-                    // não da pra usar isso pq não tem ponto flutuante
-                    // aqui você pode atualizar o display com o novo valor
+                    atualizar = 1;
+               }
           }
-          if (btn_click(BTN_MENOS_TEMPO, &tempo_menos) == 1 ) {
-               if (tempo_manual_s >= TEMPO_MIN + TEMPO_PASSO)
+          if (btn_click(BTN_MENOS_TEMPO, &tempo_menos) == 1) {
+               if (tempo_manual_s >= (uint16_t)(TEMPO_MIN + TEMPO_PASSO)) {
                     tempo_manual_s -= TEMPO_PASSO;
-                    
-                    // aqui também
+                    atualizar = 1;
+               }
           }
-          if (btn_click(BTN_RECEITA, &verif) == 1 )  
-               break;                         // confirmou: sai do loop
-    }
-     
+          if (btn_click(BTN_RECEITA, &verif) == 1) {
+               break; // confirmou: sai do loop
+          }
+     }
      return tempo_manual_s;
 }
 
-uint16_t Temperatura_Manual(void){
-     uint8_t temp_mais = 0, temp_menos = 0, verif = 0; // estado anterior de cada botão
+uint16_t Temperatura_Manual(void) {
+     uint8_t temp_mais = 0, temp_menos = 0, verif = 0;
      uint16_t temp_manual_c = TEMP_MIN;
-     // mostrar no display "Temperatura escolhidoa: /nXX C"
-     
-     while (1)
-     {
+     uint8_t atualizar = 1;
+
+     while (1) {
+          if (atualizar) {
+               // Exiba aqui no LCD: temp_manual_c
+               atualizar = 0;
+          }
           if (btn_click(BTN_MAIS_TEMP, &temp_mais) == 1) {
-               if (temp_manual_c + TEMP_PASSO <= TEMP_MAX)
+               if (temp_manual_c + TEMP_PASSO <= TEMP_MAX) {
                     temp_manual_c += TEMP_PASSO;
-                    // aqui você pode atualizar o display com o novo valor
+                    atualizar = 1;
+               }
           }
-          
-          if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1){
-               if (temp_manual_c >= TEMP_MIN + TEMP_PASSO)
+          if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
+               if (temp_manual_c >= (uint16_t)(TEMP_MIN + TEMP_PASSO)) {
                     temp_manual_c -= TEMP_PASSO;
-                    // aqui também
+                    atualizar = 1;
+               }
           }
-          
-          if (btn_click(BTN_RECEITA, &verif) == 1 ) 
-               break;                         // confirmou: sai do loop
+          if (btn_click(BTN_RECEITA, &verif) == 1) {
+               break; // confirmou: sai do loop
+          }
      }
-     
      return temp_manual_c;
 }
