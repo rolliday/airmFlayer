@@ -24,7 +24,7 @@
 #define REC_VEGETAIS 5
 #define REC_BOLO     6
 
-const uint16_t Lista_de_Reeceitas[NUM_RECEITAS][NUM_COLUNAS] = {
+const uint16_t Dados_da_Reeceita[NUM_RECEITAS][NUM_COLUNAS] = {
     /* g    s  virar  °C   ar% */
     { 400,   240,   1,    200,  90 },   
     { 600,   300,   1,    200,  90 },   
@@ -36,7 +36,7 @@ const uint16_t Lista_de_Reeceitas[NUM_RECEITAS][NUM_COLUNAS] = {
 };
 
 // Os nomes ficam de fora pois são textos, conseguir usar no LCD 
-const char *const Nome_Receita[NUM_RECEITAS] = {
+const char *const Nome_da_Receita[NUM_RECEITAS] = {
     "Batata palito", 
     "Coxinha frango", 
     "Peixe", 
