@@ -44,7 +44,7 @@ uint32_t Soma_tempo(uint16_t tempo_s, uint16_t min_acrescidos) {
     return tempo_s + min_acrescidos * 60;
 }
 
-uint16_t Soma_velocidade(uint8_t velocidade, uint8_t acrescimo) {
+uint16_t Soma_velocidade(uint16_t velocidade, uint16_t acrescimo) {
     uint16_t vel_total = velocidade + acrescimo * 5;  
 
     if (vel_total > VENT_MAX)
