@@ -85,14 +85,14 @@ uint8_t Escolhe_Receita (void) {
             Exibir_Menu_Receitas(pos);
             atualizar = 0;
         }
-        if (btn_click(BTN_MENOS_TEMPO, &estado_desce) == 1 ){
+        if (btn_click(BTN_MENOS, &estado_desce) == 1 ){
             pos ++; 
              if (pos >= NUM_RECEITAS){
                 pos = 0; // Retorna pra primeira receita 
             }
             atualizar = 1; 
         }
-        if (btn_click(BTN_MAIS_TEMP, &estado_sobe) == 1){
+        if (btn_click(BTN_MAIS, &estado_sobe) == 1){
            if (pos == 0) {
                 pos = NUM_RECEITAS - 1; // Retorna pra última receita
             } else {
@@ -107,3 +107,45 @@ uint8_t Escolhe_Receita (void) {
 }
 
 // Função de alterar qauntidade, tal qual os botões do ajuste manual 
+//Novamente ela não funciona, mas ter a base da função 
+void Exibir_Quantidade_Atual (uint16_t Quantidade) {
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Quantidade em g:");
+
+    lcd.setCursor(0, 1);
+    lcd.print(" ");
+    lcd.print(Quantidade);
+}
+// Função para alterar a quantidade 
+// Eu acho que não precisa guardar a info da quantidade feita e retorna somente o incremento ou decremento 
+int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
+    uint8_t estado_mais = 0, estado_menos = 0, verif = 0;
+    int8_t variado = 0; 
+    uint8_t atualizar = 1;
+    uint16_t Quantidade_Atual = Quantidade_Fixa; 
+
+    while(1){
+        if (atualizar){
+            Exibir_Quantidade_Atual(Quantidade_Atual); 
+            atualizar = 0; 
+        }
+        if (btn_click(BTN_MAIS, &estado_mais) == 1 ){
+            if (Quantidade_Atual + QTD_PASSO <= QTD_MAX){ 
+                Quantidade_Atual += QTD_PASSO;
+                variado ++;  
+                atualizar = 1;
+            }
+        }
+        if (btn_click(BTN_MENOS, &estado_menos) == 1){
+            if (Quantidade_Atual >= QTD_PASSO + QTD_MIN){
+                Quantidade_Atual -= QTD_PASSO; 
+                variado --;
+                atualizar = 1;
+            }  
+        }
+        if (btn_click(BTN_RECEITA, &verif) == 1)
+               break; // confirmou: sai do loop
+    }
+    return variado; 
+}
