@@ -149,9 +149,9 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
 //Falta as funções de timer para aplicar a variação do tempo e do duty cycle do ventilador
 
 //Como implementar as funções 
-uint32_t tempo_com_alt_qtg = Soma_tempo(Dados_da_Reeceitas[sel][COL_TEMPO], n_incremento); 
+uint32_t tempo_com_alt_qtg = Soma_tempo(Dados_da_Reeceitas[Pos_Receita][COL_TEMPO], n_incremento); 
 
-uint16_t ventilador_pct = Soma_velocidade(Dados_da_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
+uint16_t ventilador_pct = Soma_velocidade(Dados_da_Reeceitas[Pos_Receita][COL_VELOCIDADE], n_incremento);
 
 int8_t n_incremento = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]); 
 
