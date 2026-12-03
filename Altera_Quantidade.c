@@ -153,6 +153,6 @@ uint32_t tempo_com_alt_qtg = Soma_tempo(Dados_da_Reeceitas[sel][COL_TEMPO], n_in
 
 uint16_t ventilador_pct = Soma_velocidade(Dados_da_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
 
-int8_t n_incrementado = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]); 
+int8_t n_incremento = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]); 
 
 uint8_t Pos_Receita = Escolhe_Receita(); 
