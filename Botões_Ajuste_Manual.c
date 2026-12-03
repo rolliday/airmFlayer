@@ -11,10 +11,10 @@
 #define BTN_LIGAR        (1u << 5)    // PB5
 #define BTN_MAIS_TEMP    (1u << 6)    // PB6
 #define BTN_MENOS_TEMP   (1u << 7)    // PB7
-#define BTN_MAIS_TEMPO   (1u << 8)    // PB8
-#define BTN_MENOS_TEMPO  (1u << 9)    // PB9
+#define BTN_MAIS         (1u << 8)    // PB8
+#define BTN_MENOS        (1u << 9)    // PB9
 #define BTN_RECEITA      (1u << 10)   // PB10
-#define BTN_MASK    (BTN_LIGAR |  BTN_MAIS_TEMP | BTN_MENOS_TEMP | BTN_MAIS_TEMPO | BTN_MENOS_TEMPO | BTN_RECEITA)
+#define BTN_MASK    (BTN_LIGAR |  BTN_MAIS_TEMP | BTN_MENOS_TEMP | BTN_MAIS | BTN_MENOS | BTN_RECEITA)
 
 // Já defini os parametros do ajuste manual 
 #define TEMP_MIN      20
@@ -77,13 +77,13 @@ uint16_t Tempo_Manual(void) {
                // Exiba aqui no LCD: tempo_manual em minutos
                atualizar = 0;
           }
-          if (btn_click(BTN_MAIS_TEMPO, &tempo_mais) == 1) {
+          if (btn_click(BTN_MAIS, &tempo_mais) == 1) {
                if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX) {
                     tempo_manual_s += TEMPO_PASSO;
                     atualizar = 1;
                }
           }
-          if (btn_click(BTN_MENOS_TEMPO, &tempo_menos) == 1) {
+          if (btn_click(BTN_MENOS, &tempo_menos) == 1) {
                if (tempo_manual_s >= (uint16_t)(TEMPO_MIN + TEMPO_PASSO)) {
                     tempo_manual_s -= TEMPO_PASSO;
                     atualizar = 1;
