@@ -6,6 +6,7 @@
 // %
 #define VENT_MAX  100  
 #define VENT_PASSO 5 
+#define QTG_MAX 1500
 #define QTG_PASSO 100
 
 // Índices das colunas 
