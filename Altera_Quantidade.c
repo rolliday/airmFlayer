@@ -56,15 +56,15 @@ uint16_t Soma_velocidade(uint16_t velocidade, uint16_t acrescimo) {
 }
 
 // Função de alterar qauntidade, tal qual os botões do ajuste manual 
-//Novamente ela não funciona, mas ter a base da função 
+// Ainda não tenho certeza se ela funciona, pois ela é utilizando a função de inicialização de IA 
 void Exibir_Quantidade_Atual (uint16_t Quantidade) {
-    lcd.clear();
-    lcd.setCursor(0, 0);
-    lcd.print("Quantidade em g:");
+    LCD_Clear();
+    LCD_SetCursor(0, 0);
+    LCD_Print("Quantidade em g:");
 
-    lcd.setCursor(0, 1);
-    lcd.print(" ");
-    lcd.print(Quantidade);
+    LCD_SetCursor(0, 1);
+    LCD_Print(" ");
+    LCD_Print(Quantidade);
 }
 // Função para alterar a quantidade 
 // Eu acho que não precisa guardar a info da quantidade feita e retorna somente o incremento ou decremento 
@@ -100,18 +100,18 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
 }
 
 // O claude me deu essa função pra complementar a que fiz, mas não fiz nada de incialização do LCD
-// Ela não funciona naquela IDE desgraçada, mas vou deixar ela aq pra quando fizer ter
+// Ainda não tenho certeza se ela funciona, pois ela é utilizando a função de inicialização de IA 
 void Exibir_Menu_Receitas(uint8_t pos) {
     uint8_t prox = (pos + 1 < NUM_RECEITAS) ? (pos + 1) : 0;
 
-    lcd.clear();
-    lcd.setCursor(0, 0);
-    lcd.print(">");
-    lcd.print(Nome_da_Receita[pos]);
+    LCD_Clear();
+    LCD_SetCursor(0, 0);
+    LCD_Print(">");
+    LCD_Print(Nome_da_Receita[pos]);
 
-    lcd.setCursor(0, 1);
-    lcd.print(" ");
-    lcd.print(Nome_da_Receita[prox]);
+    LCD_SetCursor(0, 1);
+    LCD_Print(" ");
+    LCD_Print(Nome_da_Receita[prox]);
 }
 
 // Função que retorna a posição da receita escolhida na lista de nome de receitas, para utilizar na busca das infos 
