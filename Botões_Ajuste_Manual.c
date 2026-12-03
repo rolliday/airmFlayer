@@ -110,7 +110,7 @@ uint16_t Temperatura_Manual(void){
                     // aqui também
           }
           
-          if ((btn_click(BTN_RECEITA, &verif) == 1 ) 
+          if (btn_click(BTN_RECEITA, &verif) == 1 ) 
                break;                         // confirmou: sai do loop
      }
      
