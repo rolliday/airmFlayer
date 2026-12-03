@@ -84,6 +84,7 @@ int main(void)
       LCD_SetCursor(1, 0);      // Linha 1, coluna 0
       LCD_Print("Descongelar");
 
+      // Pensei só pela posição que ele da na interface dele la, que seria a gente escolhendo conforme a posição 
       if (btn_click(BTN_MAIS, &estado_mais) == 1) {
           funcao =0; 
           break; 
