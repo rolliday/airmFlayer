@@ -6,8 +6,9 @@
 // %
 #define VENT_MAX  100  
 #define VENT_PASSO 5 
-#define QTG_MAX 1500
-#define QTG_PASSO 100
+#define QTD_MAX 1500
+#define QTD_MIN 100
+#define QTD_PASSO 100
 
 // Índices das colunas 
 #define COL_QUANTIDADE  0   
@@ -53,11 +54,6 @@ uint16_t Soma_velocidade(uint16_t velocidade, uint16_t acrescimo) {
 
     return vel_total;
 }
-
-// Sendo n o numero de vezes que foi aumentado ou diminuido a quantidade 
-uint32_t tempo_com_alt_qtg = Soma_tempo(Lista_de_Reeceitas[sel][COL_TEMPO], n_incremento); 
-
-uint16_t ventilador_pct = Soma_velocidade(Lista_de_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
 
 // O claude me deu essa função pra complementar a que fiz, mas não fiz nada de incialização do LCD
 // Ela não funciona naquela IDE desgraçada, mas vou deixar ela aq pra quando fizer ter
@@ -149,3 +145,14 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
     }
     return variado; 
 }
+
+//Falta as funções de timer para aplicar a variação do tempo e do duty cycle do ventilador
+
+//Como implementar as funções 
+uint32_t tempo_com_alt_qtg = Soma_tempo(Dados_da_Reeceitas[sel][COL_TEMPO], n_incremento); 
+
+uint16_t ventilador_pct = Soma_velocidade(Dados_da_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
+
+int8_t n_incrementado = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]); 
+
+uint8_t Pos_Receita = Escolhe_Receita(); 
