@@ -49,13 +49,11 @@ const char *const Nome_da_Receita[NUM_RECEITAS] = {
 // Funções de mudança de tempo com a alteração da quantidade 
 // Retorna en s para ajudar no timer
 // Estou fazendo as funções pra ser bonito, mas da pra usar só as o que ta dentro 
-uint32_t Soma_tempo(uint16_t tempo_s, uint16_t min_acrescidos)
-{
+uint32_t Soma_tempo(uint16_t tempo_s, uint16_t min_acrescidos) {
     return tempo_s + min_acrescidos * 60;
 }
 
-uint16_t soma_velocidade(uint8_t velocidade, uint8_t acrescimo)
-{
+uint16_t Soma_velocidade(uint8_t velocidade, uint8_t acrescimo) {
     uint16_t vel_total = velocidade + acrescimo * 5;  
 
     if (vel_total > VENT_MAX)
@@ -65,6 +63,6 @@ uint16_t soma_velocidade(uint8_t velocidade, uint8_t acrescimo)
 }
 
 // Sendo n o numero de vezes que foi aumentado ou diminuido a quantidade 
-uint32_t tempo_com_alt_qtg = soma_tempo(Lista_de_Reeceitas[sel][COL_TEMPO], n_incremento); 
+uint32_t tempo_com_alt_qtg = Soma_tempo(Lista_de_Reeceitas[sel][COL_TEMPO], n_incremento); 
 
-uint16_t ventilador_pct = soma_velocidade(Lista_de_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
+uint16_t ventilador_pct = Soma_velocidade(Lista_de_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
