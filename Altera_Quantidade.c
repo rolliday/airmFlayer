@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stdbool.h>
 
 #define NUM_RECEITAS 7
 #define NUM_COLUNAS  5
@@ -14,15 +15,6 @@
 #define COL_VIRAR       2   
 #define COL_TEMPERATURA 3   
 #define COL_VELOCIDADE  4  
-
-// Índices das linhas (receitas)
-#define REC_BATATA   0
-#define REC_COXINHA  1
-#define REC_PEIXE    2
-#define REC_CARNE    3
-#define REC_PIZZA    4
-#define REC_VEGETAIS 5
-#define REC_BOLO     6
 
 const uint16_t Dados_da_Reeceita[NUM_RECEITAS][NUM_COLUNAS] = {
     /* g    s  virar  °C   ar% */
@@ -66,3 +58,52 @@ uint16_t Soma_velocidade(uint8_t velocidade, uint8_t acrescimo) {
 uint32_t tempo_com_alt_qtg = Soma_tempo(Lista_de_Reeceitas[sel][COL_TEMPO], n_incremento); 
 
 uint16_t ventilador_pct = Soma_velocidade(Lista_de_Reeceitas[sel][COL_VELOCIDADE], n_incremento);
+
+// O claude me deu essa função pra complementar a que fiz, mas não fiz nada de incialização do LCD
+// Ela não funciona naquela IDE desgraçada, mas vou deixar ela aq pra quando fizer ter
+void Exibir_Menu_Receitas(uint8_t pos) {
+    uint8_t prox = (pos + 1 < NUM_RECEITAS) ? (pos + 1) : 0;
+
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print(">");
+    lcd.print(Nome_da_Receita[pos]);
+
+    lcd.setCursor(0, 1);
+    lcd.print(" ");
+    lcd.print(Nome_da_Receita[prox]);
+}
+
+// Função que retorna a posição da receita escolhida na lista de nome de receitas, para utilizar na busca das infos 
+uint8_t Escolhe_Receita (void) {
+    uint8_t estado_sobe = 0, estado_desce = 0, verif = 0; // Para verificação de estado do botão 
+    uint8_t pos = 0; 
+    bool atualizar = true; 
+
+    while (1){
+        if (atualizar) {
+            Exibir_Menu_Receitas(pos);
+            atualizar = false;
+        }
+        if (btn_click(BTN_MENOS_TEMPO, &estado_desce) == 1 ){
+            pos ++; 
+             if (pos >= NUM_RECEITAS){
+                pos = 0; // Retorna pra primeira receita 
+            }
+            atualizar = true; 
+        }
+        if (btn_click(BTN_MAIS_TEMP, &estado_sobe) == 1){
+           if (pos == 0) {
+                pos = NUM_RECEITAS - 1; // Retorna pra última receita
+            } else {
+                pos--;
+            }
+            atualizar = true;
+        }
+        if (btn_click(BTN_RECEITA, &verif) == 1 ) 
+               break;                         // confirmou: sai do loop
+    }
+    return pos; 
+}
+
+// Função de alterar qauntidade, tal qual os botões do ajuste manual 
