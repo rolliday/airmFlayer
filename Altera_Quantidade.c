@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include <stdbool.h>
 
 #define NUM_RECEITAS 7
 #define NUM_COLUNAS  5
@@ -78,19 +77,19 @@ void Exibir_Menu_Receitas(uint8_t pos) {
 uint8_t Escolhe_Receita (void) {
     uint8_t estado_sobe = 0, estado_desce = 0, verif = 0; // Para verificação de estado do botão 
     uint8_t pos = 0; 
-    bool atualizar = true; 
+    bool atualizar = 1; 
 
     while (1){
         if (atualizar) {
             Exibir_Menu_Receitas(pos);
-            atualizar = false;
+            atualizar = 0;
         }
         if (btn_click(BTN_MENOS_TEMPO, &estado_desce) == 1 ){
             pos ++; 
              if (pos >= NUM_RECEITAS){
                 pos = 0; // Retorna pra primeira receita 
             }
-            atualizar = true; 
+            atualizar = 1; 
         }
         if (btn_click(BTN_MAIS_TEMP, &estado_sobe) == 1){
            if (pos == 0) {
@@ -98,7 +97,7 @@ uint8_t Escolhe_Receita (void) {
             } else {
                 pos--;
             }
-            atualizar = true;
+            atualizar = 1;
         }
         if (btn_click(BTN_RECEITA, &verif) == 1 ) 
                break;                         // confirmou: sai do loop
