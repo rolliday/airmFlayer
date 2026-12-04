@@ -76,14 +76,15 @@ int main(void)
     
     /* USER CODE BEGIN 3 */
     /* Fluxo principal da aplicação (menus, leitura de botões, controle) */
+    
+    LCD_Clear();
+    LCD_SetCursor(0, 0);      // Linha 0, coluna 0
+    LCD_Print("Ajuste Manual");
+    LCD_SetCursor(1, 0);      // Linha 1, coluna 0
+    LCD_Print("Descongelar");
+    
     // Fiz esse while para ficar no menu de funções até ter uma resposta esperada 
     while (1){
-      LCD_Clear();
-      LCD_SetCursor(0, 0);      // Linha 0, coluna 0
-      LCD_Print("Ajuste Manual");
-      LCD_SetCursor(1, 0);      // Linha 1, coluna 0
-      LCD_Print("Descongelar");
-
       // Pensei só pela posição que ele da na interface dele la, que seria a gente escolhendo conforme a posição 
       if (btn_click(BTN_MAIS, &estado_mais) == 1) {
           funcao =0; 
@@ -99,7 +100,7 @@ int main(void)
         }
     }
 
-    switch (fucao){ 
+    switch (funcao){ 
       case 0 :
         //Funções ajuste manual ou fazer uma grande função que englobe as outras 
         tempo_manual = Tempo_Manual();
@@ -115,8 +116,8 @@ int main(void)
         //Funções Receitas ou fazer uma grande função só pra englobar essas, que retorne  
         Pos_Receita = Escolhe_Receita();
         n_incremento = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]);
-        tempo_com_alt_qtg = Soma_tempo(Dados_da_Reeceitas[Pos_Receita][COL_TEMPO], n_incremento);
-        ventilador_pct = Soma_velocidade(Dados_da_Reeceitas[Pos_Receita][COL_VELOCIDADE], n_incremento);
+        tempo_com_alt_qtg = Soma_tempo(Dados_da_Receitas[Pos_Receita][COL_TEMPO], n_incremento);
+        ventilador_pct = Soma_velocidade(Dados_da_Receitas[Pos_Receita][COL_VELOCIDADE], n_incremento);
 
         break; 
       default: 
