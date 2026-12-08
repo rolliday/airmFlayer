@@ -101,6 +101,7 @@ extern const char *const Nome_da_Receita[NUM_RECEITAS];
 void     btn_init(void);
 uint8_t  btn_pressed(uint16_t pin);
 uint8_t  btn_click(uint16_t pin, uint8_t *ant);
+void     Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo); 
 uint16_t Tempo_Manual(void);
 uint16_t Temperatura_Manual(void);
 
