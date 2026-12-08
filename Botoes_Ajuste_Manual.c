@@ -83,7 +83,9 @@ uint16_t Tempo_Manual(void) {
                     tempo_manual_s += TEMPO_PASSO;
                     atualizar = 1;
                }else{
-                   tempo_manual_s = TEMPO_MAX; 
+                   tempo_manual_s = TEMPO_MAX;
+                   atualizar = 1;
+                   
                }
           }
           if (btn_click(BTN_MENOS, &tempo_menos) == 1) {
@@ -91,7 +93,9 @@ uint16_t Tempo_Manual(void) {
                     tempo_manual_s -= TEMPO_PASSO;
                     atualizar = 1;
                }else{
-                   tempo_manual_s = TEMPO_MIN; 
+                   tempo_manual_s = TEMPO_MIN;
+                   atualizar = 1;
+                   
                }
           }
           if (btn_click(BTN_RECEITA, &verif) == 1) {
@@ -116,7 +120,8 @@ uint16_t Temperatura_Manual(void) {
                     temp_manual_c += TEMP_PASSO;
                     atualizar = 1;
                }else{
-                   temp_manual_c = TEMP_MAX; 
+                   temp_manual_c = TEMP_MAX;
+                   atualizar = 1;
                }
           }
           if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
@@ -124,7 +129,8 @@ uint16_t Temperatura_Manual(void) {
                     temp_manual_c -= TEMP_PASSO;
                     atualizar = 1;
                }else{
-                   temp_manual_c = TEMP_MIN; 
+                   temp_manual_c = TEMP_MIN;
+                   atualizar = 1;
                }
           }
           if (btn_click(BTN_RECEITA, &verif) == 1) {
