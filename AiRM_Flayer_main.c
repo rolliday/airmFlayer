@@ -122,7 +122,8 @@ int main(void)
       case 1: 
         //Funcoes Descongelar
         Temperatura = TEMP_DESC;
-        Vel_ventilador = VENT_DESC;  
+        Vel_ventilador = VENT_DESC;
+        Tempo = TEMPO_DESC; 
 
         break; 
       case 2:
