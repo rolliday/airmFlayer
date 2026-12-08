@@ -147,7 +147,7 @@ int main(void)
     //Da para fazer funcoes de Pre aquecimento, ventilador e cozimento generica que de pra usar nas tres funcoes
     //Fazer uma condicional para entrar na funcao de Pre aquecimento, ja que descongelar nao entra nesse processo 
     // Eu nao sei como fazer pra aceitar o potenciometro como uma possibilidade de variacao de temperatura ...
-    
+    // Eu não sei se entendi, mas pra mim a velocidade é a potencia do ventilador, que é o duty cycle 
 
 
     
