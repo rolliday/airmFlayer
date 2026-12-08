@@ -1,23 +1,8 @@
 #include <stdint.h>
+#include <stdio.h>   // sprintf
+#include "airm_flayer.h"
 
-#define NUM_RECEITAS 7
-#define NUM_COLUNAS  5
-
-// %
-#define VENT_MAX  100  
-#define VENT_PASSO 5 
-#define QTD_MAX 1500
-#define QTD_MIN 100
-#define QTD_PASSO 100
-
-// Índices das colunas 
-#define COL_QUANTIDADE  0   
-#define COL_TEMPO       1 
-#define COL_VIRAR       2   
-#define COL_TEMPERATURA 3   
-#define COL_VELOCIDADE  4  
-
-const uint16_t Dados_da_Reeceita[NUM_RECEITAS][NUM_COLUNAS] = {
+const uint16_t Dados_da_Receita[NUM_RECEITAS][NUM_COLUNAS] = {
     /* g    s  virar  °C   ar% */
     { 400,   240,   1,    200,  90 },   
     { 600,   300,   1,    200,  90 },   
@@ -42,17 +27,24 @@ const char *const Nome_da_Receita[NUM_RECEITAS] = {
 // Funções de mudança de tempo com a alteração da quantidade 
 // Retorna en s para ajudar no timer
 // Estou fazendo as funções pra ser bonito, mas da pra usar só as o que ta dentro 
-uint32_t Soma_tempo(uint16_t tempo_s, uint16_t min_acrescidos) {
-    return tempo_s + min_acrescidos * 60;
+uint32_t Soma_tempo(uint16_t tempo_s, int8_t min_acrescidos) {
+    int32_t total = (int32_t)tempo_s + (int32_t)min_acrescidos * 60;
+
+    if (total < 0)   // evita "dar a volta" quando a quantidade diminui
+        total = 0;
+
+    return (uint32_t)total;
 }
 
-uint16_t Soma_velocidade(uint16_t velocidade, uint16_t acrescimo) {
-    uint16_t vel_total = velocidade + acrescimo * 5;  
+uint16_t Soma_velocidade(uint16_t velocidade, int8_t acrescimo) {
+    int32_t vel_total = (int32_t)velocidade + (int32_t)acrescimo * VENT_PASSO;
 
     if (vel_total > VENT_MAX)
         vel_total = VENT_MAX;
+    if (vel_total < 0)
+        vel_total = 0;
 
-    return vel_total;
+    return (uint16_t)vel_total;
 }
 
 // Função de alterar qauntidade, tal qual os botões do ajuste manual 
@@ -62,9 +54,11 @@ void Exibir_Quantidade_Atual (uint16_t Quantidade) {
     LCD_SetCursor(0, 0);
     LCD_Print("Quantidade em g:");
 
-    LCD_SetCursor(0, 1);
-    LCD_Print(" ");
-    LCD_Print(Quantidade);
+    char texto[17];   // 16 colunas + '\0'
+    sprintf(texto, " %u", (unsigned)Quantidade);
+
+    LCD_SetCursor(1, 0);   // (linha, coluna)
+    LCD_Print(texto);
 }
 // Função para alterar a quantidade 
 // Eu acho que não precisa guardar a info da quantidade feita e retorna somente o incremento ou decremento 
@@ -109,7 +103,7 @@ void Exibir_Menu_Receitas(uint8_t pos) {
     LCD_Print(">");
     LCD_Print(Nome_da_Receita[pos]);
 
-    LCD_SetCursor(0, 1);
+    LCD_SetCursor(1, 0);   // (linha, coluna)
     LCD_Print(" ");
     LCD_Print(Nome_da_Receita[prox]);
 }
@@ -147,14 +141,3 @@ uint8_t Escolhe_Receita (void) {
 }
 
 //Falta as funções de timer para aplicar a variação do tempo e do duty cycle do ventilador
-
-//Como implementar as funções 
-uint8_t Pos_Receita = Escolhe_Receita(); 
-
-uint32_t tempo_com_alt_qtg = Soma_tempo(Dados_da_Reeceitas[Pos_Receita][COL_TEMPO], n_incremento); 
-
-uint16_t ventilador_pct = Soma_velocidade(Dados_da_Reeceitas[Pos_Receita][COL_VELOCIDADE], n_incremento);
-
-int8_t n_incremento = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]); 
-
-

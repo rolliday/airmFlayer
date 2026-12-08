@@ -2,17 +2,17 @@
 
 ## 1. Erros que impedem compilar
 
-- [ ] `AiRM_Flayer_main.c:102` — trocar `unit8_t` por `uint8_t`
-- [ ] Unificar o nome da tabela de receitas (hoje aparece como `Dados_da_Reeceita`, `Dados_da_Receita` e `Dados_da_Receitas`)
-- [ ] `Altera_Quantidade.c:152-158` — apagar o código executável que está fora de função
-- [ ] `LCD.c:55` — parâmetro `rlin` deve ser `lin`
-- [ ] `LCD.c` — adicionar `#include "main.h"` e `extern I2C_HandleTypeDef hi2c1;`
-- [ ] `Altera_Quantidade.c:67` — `LCD_Print(Quantidade)` recebe número; converter para texto com `sprintf`
-- [ ] Corrigir ordem dos argumentos de `LCD_SetCursor(linha, coluna)` em `Exibir_Quantidade_Atual` e `Exibir_Menu_Receitas` (`(0, 1)` → `(1, 0)`)
-- [ ] Remover `stm32f10x.h` (biblioteca SPL) e usar só `main.h` (HAL)
-- [ ] Criar um `.h` comum com os `#define` e os protótipos das funções (hoje estão duplicados entre arquivos)
-- [ ] `n_incremento`: é `uint8_t` no main, mas `Altera_Quantidade` devolve `int8_t`; ajustar também os parâmetros de `Soma_tempo` e `Soma_velocidade` para aceitar valor negativo
-- [ ] Chamar `LCD_Init()`, `btn_init()` e `MX_I2C1_Init()` na inicialização
+- [x] `AiRM_Flayer_main.c:102` — trocar `unit8_t` por `uint8_t`
+- [x] Unificar o nome da tabela de receitas (hoje aparece como `Dados_da_Reeceita`, `Dados_da_Receita` e `Dados_da_Receitas`)
+- [x] `Altera_Quantidade.c:152-158` — apagar o código executável que está fora de função
+- [x] `LCD.c:55` — parâmetro `rlin` deve ser `lin`
+- [x] `LCD.c` — adicionar `#include "main.h"` e `extern I2C_HandleTypeDef hi2c1;`
+- [x] `Altera_Quantidade.c:67` — `LCD_Print(Quantidade)` recebe número; converter para texto com `sprintf`
+- [x] Corrigir ordem dos argumentos de `LCD_SetCursor(linha, coluna)` em `Exibir_Quantidade_Atual` e `Exibir_Menu_Receitas` (`(0, 1)` → `(1, 0)`)
+- [x] Remover `stm32f10x.h` (biblioteca SPL) e usar só `main.h` (HAL)
+- [x] Criar um `.h` comum com os `#define` e os protótipos das funções (hoje estão duplicados entre arquivos)
+- [x] `n_incremento`: é `uint8_t` no main, mas `Altera_Quantidade` devolve `int8_t`; ajustar também os parâmetros de `Soma_tempo` e `Soma_velocidade` para aceitar valor negativo
+- [x] Chamar `LCD_Init()`, `btn_init()` e `MX_I2C1_Init()` na inicialização
 
 ## 2. Erros de lógica (Opção A)
 
@@ -24,7 +24,7 @@
 - [ ] Descongelar: laço de alerta sonoro a cada 2 min perguntando se continua ou finaliza
 - [ ] Virar na metade: usar `flag_virar` para dar alerta sonoro/luminoso na metade do tempo
 - [ ] `Tempo_Manual` e `Temperatura_Manual`: mostrar o valor no LCD
-- [ ] Unificar `TEMPO_MIN` (main = 30, `Botões_Ajuste_Manual.c` = 0); o PDF pede 0
+- [x] Unificar `TEMPO_MIN` (main = 30, `Botões_Ajuste_Manual.c` = 0); o PDF pede 0 — ficou 0 em `airm_flayer.h`
 
 ## 3. Parte geral que falta
 
@@ -48,7 +48,7 @@
 
 ## Ordem sugerida
 
-1. Erros de compilação + `.h` comum
+1. ~~Erros de compilação + `.h` comum~~ ✅
 2. Máquina de estados + liga/desliga
 3. ADC + PWM + timer
 4. Detalhes da Opção A (virar, descongelar, potência)

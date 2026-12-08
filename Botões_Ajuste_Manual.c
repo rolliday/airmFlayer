@@ -1,31 +1,7 @@
 // Inicializar os botões
 
-#include "stm32f10x.h"
 #include <stdint.h>
-#include "main.h"
-     
-// 1 = botão liga ao GND (pull-up interno)
-// 0 = botão liga ao 3,3 V (pull-down interno)
-#define BTN_ACTIVE_LOW  1
-
-#define BTN_LIGAR        (1u << 5)    // PB5
-#define BTN_MAIS_TEMP    (1u << 6)    // PB6
-#define BTN_MENOS_TEMP   (1u << 7)    // PB7
-#define BTN_MAIS         (1u << 8)    // PB8
-#define BTN_MENOS        (1u << 9)    // PB9
-#define BTN_RECEITA      (1u << 10)   // PB10
-#define BTN_MASK    (BTN_LIGAR |  BTN_MAIS_TEMP | BTN_MENOS_TEMP | BTN_MAIS | BTN_MENOS | BTN_RECEITA)
-
-// Já defini os parametros do ajuste manual 
-#define TEMP_MIN      20
-#define TEMP_MAX      220
-#define TEMP_PASSO    5
-
-#define TEMPO_MIN      0
-#define TEMPO_MAX      7200   // 2h em segundos 
-#define TEMPO_PASSO    30
-
-#define VENT_PADRAO   80
+#include "airm_flayer.h"   // HAL, defines dos botões e limites de tempo/temperatura
 
 // Assumo que não sei o que ta acontecendo, pois essa STM32CubeIDE é uma desgraça 
 void btn_init(void){

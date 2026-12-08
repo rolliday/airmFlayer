@@ -1,4 +1,7 @@
 //Não fiz, foi a IA 
+#include <stdint.h>
+#include "airm_flayer.h"   // HAL + extern hi2c1 + protótipos do LCD
+
 /* Endereco I2C do modulo PCF8574 (teste 0x27 ou 0x3F deslocados em 1 bit) */
 #define LCD_I2C_ADDR      (0x27 << 1)
 #define LCD_BACKLIGHT     0x08
@@ -52,7 +55,7 @@ void LCD_Home(void) {
     HAL_Delay(2);
 }
 
-void LCD_SetCursor(uint8_t rlin, uint8_t col) {
+void LCD_SetCursor(uint8_t lin, uint8_t col) {
     uint8_t base = (lin == 0) ? 0x00 : 0x40;
     if (col > 15) {
         col = 15;
