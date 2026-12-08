@@ -1,0 +1,54 @@
+# TODO — AiRM Flayer (Parte geral + Opção A)
+
+## 1. Erros que impedem compilar
+
+- [ ] `AiRM_Flayer_main.c:102` — trocar `unit8_t` por `uint8_t`
+- [ ] Unificar o nome da tabela de receitas (hoje aparece como `Dados_da_Reeceita`, `Dados_da_Receita` e `Dados_da_Receitas`)
+- [ ] `Altera_Quantidade.c:152-158` — apagar o código executável que está fora de função
+- [ ] `LCD.c:55` — parâmetro `rlin` deve ser `lin`
+- [ ] `LCD.c` — adicionar `#include "main.h"` e `extern I2C_HandleTypeDef hi2c1;`
+- [ ] `Altera_Quantidade.c:67` — `LCD_Print(Quantidade)` recebe número; converter para texto com `sprintf`
+- [ ] Corrigir ordem dos argumentos de `LCD_SetCursor(linha, coluna)` em `Exibir_Quantidade_Atual` e `Exibir_Menu_Receitas` (`(0, 1)` → `(1, 0)`)
+- [ ] Remover `stm32f10x.h` (biblioteca SPL) e usar só `main.h` (HAL)
+- [ ] Criar um `.h` comum com os `#define` e os protótipos das funções (hoje estão duplicados entre arquivos)
+- [ ] `n_incremento`: é `uint8_t` no main, mas `Altera_Quantidade` devolve `int8_t`; ajustar também os parâmetros de `Soma_tempo` e `Soma_velocidade` para aceitar valor negativo
+- [ ] Chamar `LCD_Init()`, `btn_init()` e `MX_I2C1_Init()` na inicialização
+
+## 2. Erros de lógica (Opção A)
+
+- [ ] Peixe: tempo está `150` s, deve ser `180` s (3 min)
+- [ ] `Soma_velocidade`: usar 5% **do valor inicial** por 100 g (`vel + n * vel * 5 / 100`); ex.: carne 900 g → 80 + 3×4 = 92%
+- [ ] Decidir o comportamento quando a quantidade fica abaixo da padrão (ignorar ou reduzir) e tratar o caso negativo
+- [ ] Quantidade também deve afetar a potência do aquecedor (duty do PWM)
+- [ ] Descongelar: definir `Tempo` (hoje fica o valor do ciclo anterior)
+- [ ] Descongelar: laço de alerta sonoro a cada 2 min perguntando se continua ou finaliza
+- [ ] Virar na metade: usar `flag_virar` para dar alerta sonoro/luminoso na metade do tempo
+- [ ] `Tempo_Manual` e `Temperatura_Manual`: mostrar o valor no LCD
+- [ ] Unificar `TEMPO_MIN` (main = 30, `Botões_Ajuste_Manual.c` = 0); o PDF pede 0
+
+## 3. Parte geral que falta
+
+- [ ] **Liga/desliga** (máquina de estados: DESLIGADO → MENU → PRONTO → PRÉ-AQUECIMENTO → COZINHANDO ⇄ PAUSADO → FIM)
+  - [ ] Segurar 2 s para ligar
+  - [ ] Segurar 3 s para desligar
+  - [ ] Toque inicia o programa selecionado
+  - [ ] Toque durante o cozimento pausa (desliga ventilador e aquecedor); novo toque retoma
+  - [ ] Cancelar programa em andamento
+- [ ] **Sensor de porta** (entrada GPIO): nenhuma etapa roda com a porta aberta; abrir a porta pausa o ciclo
+- [ ] **ADC do potenciômetro**: `T = 20 + adc * 200 / 4095` (0 V = 20 °C, 3,3 V = 220 °C)
+- [ ] **PWM de 8 ms (125 Hz)** via timer
+  - [ ] Ventilador: duty = velocidade da receita (80% no manual)
+  - [ ] Aquecedor: duty controlado pelo programa (ex.: 100% abaixo do alvo, menor perto dele)
+- [ ] **Pré-aquecimento**: só aquecedor ligado até atingir a temperatura alvo, rampa mínima de 20 s (descongelar pula esta etapa)
+- [ ] **Contagem do tempo** com `HAL_GetTick()` ou interrupção de timer (sem `HAL_Delay`), iniciando só após o pré-aquecimento
+- [ ] **Tela durante o cozimento**: tempo restante (mm:ss), temperatura atual/alvo e etapa
+- [ ] **Fim do ciclo**: desligar tudo e alerta com buzzer/LED
+- [ ] **LEDs de estado** (ligado, aquecendo, ventilador, alerta)
+- [ ] Bloquear ajustes de tempo/temperatura enquanto houver alimento em preparo
+
+## Ordem sugerida
+
+1. Erros de compilação + `.h` comum
+2. Máquina de estados + liga/desliga
+3. ADC + PWM + timer
+4. Detalhes da Opção A (virar, descongelar, potência)
