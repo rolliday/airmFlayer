@@ -1,7 +1,7 @@
-// Só criando pra tentar organizar as ideias 
+// So criando pra tentar organizar as ideias 
 
 /* USER CODE BEGIN Header */
-/* Cabeçalho do arquivo (opcional) */
+/* Cabecalho do arquivo (opcional) */
 /* USER CODE END Header */
 
 #include "main.h"
@@ -10,7 +10,7 @@
 /* USER CODE BEGIN Includes */
 /* Seus #include extras (ex.: <stdint.h>, <stdbool.h>, <stdio.h>, LCD, etc.) */
 #include <stdint.h>
-#include "airm_flayer.h"   // defines, dados das receitas e protótipos comuns
+#include "airm_flayer.h"   // defines, dados das receitas e prototipos comuns
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -28,7 +28,7 @@
 I2C_HandleTypeDef hi2c1;
 
 /* USER CODE BEGIN PV */
-/* Suas variáveis globais (ex.: lista de receitas, estado atual) */
+/* Suas variaveis globais (ex.: lista de receitas, estado atual) */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -36,43 +36,43 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);   // Gerado pelo CubeMX ao habilitar o I2C1
 /* USER CODE BEGIN PFP */
-/* Protótipos das suas funções (ex.: Escolhe_Receita, Tempo_Manual, etc.) */
+/* Prototipos das suas funcoes (ex.: Escolhe_Receita, Tempo_Manual, etc.) */
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* Implementação das suas funções */
+/* Implementacao das suas funcoes */
 /* USER CODE END 0 */
 
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-  uint8_t estado_mais = 0, estado_menos = 0, estado_rec =0; // variaveis para varificação do botão no menu inical
-  uint8_t funcao = 4; //inicializei com um valor que não é pra acontecer nada
+  uint8_t estado_mais = 0, estado_menos = 0, estado_rec =0; // variaveis para varificacao do botao no menu inical
+  uint8_t funcao = 4; //inicializei com um valor que nao e pra acontecer nada
   uint8_t Pos_Receita = 0, flag_virar =0;
   int8_t n_incremento = 0; // pode ser negativo se a quantidade diminuir
   uint16_t Vel_ventilador = 0, Temperatura =0; 
   uint32_t Tempo = 0; 
-  /* Variáveis locais antes de iniciar a HAL */
+  /* Variaveis locais antes de iniciar a HAL */
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
   HAL_Init();
   /* USER CODE BEGIN Init */
-  /* Código extra logo após HAL_Init() */
+  /* Codigo extra logo apos HAL_Init() */
   /* USER CODE END Init */
 
   /* Configure the system clock */
   SystemClock_Config();
   /* USER CODE BEGIN SysInit */
-  /* Código extra após configurar o clock */
+  /* Codigo extra apos configurar o clock */
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-  /* Inicialização do seu projeto: LCD, botões, mensagem inicial, etc. */
+  /* Inicializacao do seu projeto: LCD, botoes, mensagem inicial, etc. */
   btn_init();
   LCD_Init();
   // Ter um "AiRM Flayer" quando ligar???
@@ -84,7 +84,7 @@ int main(void)
   {
     /* USER CODE END WHILE */
     /* USER CODE BEGIN 3 */
-    /* Fluxo principal da aplicação (menus, leitura de botões, controle) */
+    /* Fluxo principal da aplicacao (menus, leitura de botoes, controle) */
     
     LCD_Clear();
     LCD_SetCursor(0, 0);      // Linha 0, coluna 0
@@ -92,9 +92,9 @@ int main(void)
     LCD_SetCursor(1, 0);      // Linha 1, coluna 0
     LCD_Print("Descongelar");
     
-    // Fiz esse while para ficar no menu de funções até ter uma resposta esperada 
+    // Fiz esse while para ficar no menu de funcoes ate ter uma resposta esperada 
     while (1){
-      // Pensei só pela posição que ele da na interface dele la, que seria a gente escolhendo conforme a posição 
+      // Pensei so pela posicao que ele da na interface dele la, que seria a gente escolhendo conforme a posicao 
       if (btn_click(BTN_MAIS, &estado_mais) == 1){
           funcao =0; 
           break; 
@@ -109,29 +109,29 @@ int main(void)
         }
     }
 
-    // Switch case para determinação dos paramtros que vao ser usados a seguir 
+    // Switch case para determinacao dos paramtros que vao ser usados a seguir 
     switch (funcao){ 
       case 0 :
-        //Funções ajuste manual  
+        //Funcoes ajuste manual  
         Tempo = Tempo_Manual();
         Temperatura = Temperatura_Manual();
         Vel_ventilador = VENT_PADRAO ; 
-        //Continuar com as funções de processo 
+        //Continuar com as funcoes de processo 
 
         break; 
       case 1: 
-        //Funções Descongelar
+        //Funcoes Descongelar
         Temperatura = TEMP_DESC;
         Vel_ventilador = VENT_DESC;  
 
         break; 
       case 2:
-        //Funções Receitas 
+        //Funcoes Receitas 
         Pos_Receita = Escolhe_Receita();
         n_incremento = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]);
         Tempo = Soma_tempo(Dados_da_Receita[Pos_Receita][COL_TEMPO], n_incremento);
         Temperatura = Dados_da_Receita[Pos_Receita][COL_TEMPERATURA]; 
-        // Eu não sei se o limite do ventilador é 100%, mas nos slides dele o "calculo" de exemplo ta errado 
+        // Eu nao sei se o limite do ventilador e 100%, mas nos slides dele o "calculo" de exemplo ta errado 
         Vel_ventilador = Soma_velocidade(Dados_da_Receita[Pos_Receita][COL_VELOCIDADE], n_incremento);
         flag_virar = Dados_da_Receita[Pos_Receita][COL_VIRAR];
 
@@ -140,12 +140,12 @@ int main(void)
         //Deu errado fodeu
         LCD_Clear();
         LCD_SetCursor(0, 0);      // Linha 0, coluna 0
-        LCD_Print("Opção invalida!");
+        LCD_Print("Opcao invalida!");
         break;
     }
-    //Da para fazer funções de Pré aquecimento, ventilador e cozimento generica que de pra usar nas três funções
-    //Fazer uma condicional para entrar na função de Pré aquecimento, já que descongelar não entra nesse processo 
-    // Eu não sei como fazer pra aceitar o potenciometro como uma possibilidade de variação de temperatura ...
+    //Da para fazer funcoes de Pre aquecimento, ventilador e cozimento generica que de pra usar nas tres funcoes
+    //Fazer uma condicional para entrar na funcao de Pre aquecimento, ja que descongelar nao entra nesse processo 
+    // Eu nao sei como fazer pra aceitar o potenciometro como uma possibilidade de variacao de temperatura ...
     
 
 

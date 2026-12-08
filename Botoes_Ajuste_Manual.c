@@ -1,9 +1,9 @@
-// Inicializar os botões
+// Inicializar os botoes
 
 #include <stdint.h>
-#include "airm_flayer.h"   // HAL, defines dos botões e limites de tempo/temperatura
+#include "airm_flayer.h"   // HAL, defines dos botoes e limites de tempo/temperatura
 
-// Assumo que não sei o que ta acontecendo, pois essa STM32CubeIDE é uma desgraça 
+// Assumo que nao sei o que ta acontecendo, pois essa STM32CubeIDE e uma desgraca 
 void btn_init(void){
     GPIO_InitTypeDef g = {0};
 
@@ -28,7 +28,7 @@ uint8_t btn_pressed(uint16_t pin){
     #endif
 }
 
-/* retorna 1 uma única vez por clique (borda + debounce) */
+/* retorna 1 uma unica vez por clique (borda + debounce) */
 uint8_t btn_click(uint16_t pin, uint8_t *ant){
     uint8_t agora = btn_pressed(pin), clique = 0;
     if (agora && !*ant) {
@@ -39,9 +39,9 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant){
     return clique;
 }
 
-// Pretendo fazer as funções que acrescem ou descrescem temp e tempo 
-// Tem que desenvolver o botão de "ok", se vai ser o ligar ou se vai ser o receitas
-// Botei o receita por comodismo de não ter que cuidar tempo apertado 
+// Pretendo fazer as funcoes que acrescem ou descrescem temp e tempo 
+// Tem que desenvolver o botao de "ok", se vai ser o ligar ou se vai ser o receitas
+// Botei o receita por comodismo de nao ter que cuidar tempo apertado 
 
 uint16_t Tempo_Manual(void) {
      uint8_t tempo_mais = 0, tempo_menos = 0, verif = 0;

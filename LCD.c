@@ -1,6 +1,6 @@
-//Não fiz, foi a IA 
+//Nao fiz, foi a IA 
 #include <stdint.h>
-#include "airm_flayer.h"   // HAL + extern hi2c1 + protótipos do LCD
+#include "airm_flayer.h"   // HAL + extern hi2c1 + prototipos do LCD
 
 /* Endereco I2C do modulo PCF8574 (teste 0x27 ou 0x3F deslocados em 1 bit) */
 #define LCD_I2C_ADDR      (0x27 << 1)

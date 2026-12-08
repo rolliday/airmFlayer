@@ -3,7 +3,7 @@
 #include "airm_flayer.h"
 
 const uint16_t Dados_da_Receita[NUM_RECEITAS][NUM_COLUNAS] = {
-    /* g    s  virar  °C   ar% */
+    /* g    s  virar  C   ar% */
     { 400,   240,   1,    200,  90 },   
     { 600,   300,   1,    200,  90 },   
     { 300,   150,   0,    180,  80 },  
@@ -13,7 +13,7 @@ const uint16_t Dados_da_Receita[NUM_RECEITAS][NUM_COLUNAS] = {
     { 500,   300,   0,    160,  60 },   
 };
 
-// Os nomes ficam de fora pois são textos, conseguir usar no LCD 
+// Os nomes ficam de fora pois sao textos, conseguir usar no LCD 
 const char *const Nome_da_Receita[NUM_RECEITAS] = {
     "Batata palito", 
     "Coxinha frango", 
@@ -24,9 +24,9 @@ const char *const Nome_da_Receita[NUM_RECEITAS] = {
     "Bolo"
 };
 
-// Funções de mudança de tempo com a alteração da quantidade 
+// Funcoes de mudanca de tempo com a alteracao da quantidade 
 // Retorna en s para ajudar no timer
-// Estou fazendo as funções pra ser bonito, mas da pra usar só as o que ta dentro 
+// Estou fazendo as funcoes pra ser bonito, mas da pra usar so as o que ta dentro 
 uint32_t Soma_tempo(uint16_t tempo_s, int8_t min_acrescidos) {
     int32_t total = (int32_t)tempo_s + (int32_t)min_acrescidos * 60;
 
@@ -47,8 +47,8 @@ uint16_t Soma_velocidade(uint16_t velocidade, int8_t acrescimo) {
     return (uint16_t)vel_total;
 }
 
-// Função de alterar qauntidade, tal qual os botões do ajuste manual 
-// Ainda não tenho certeza se ela funciona, pois ela é utilizando a função de inicialização de IA 
+// Funcao de alterar qauntidade, tal qual os botoes do ajuste manual 
+// Ainda nao tenho certeza se ela funciona, pois ela e utilizando a funcao de inicializacao de IA 
 void Exibir_Quantidade_Atual (uint16_t Quantidade) {
     LCD_Clear();
     LCD_SetCursor(0, 0);
@@ -60,8 +60,8 @@ void Exibir_Quantidade_Atual (uint16_t Quantidade) {
     LCD_SetCursor(1, 0);   // (linha, coluna)
     LCD_Print(texto);
 }
-// Função para alterar a quantidade 
-// Eu acho que não precisa guardar a info da quantidade feita e retorna somente o incremento ou decremento 
+// Funcao para alterar a quantidade 
+// Eu acho que nao precisa guardar a info da quantidade feita e retorna somente o incremento ou decremento 
 int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
     uint8_t estado_mais = 0, estado_menos = 0, verif = 0;
     int8_t variado = 0; 
@@ -93,8 +93,8 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
     return variado; 
 }
 
-// O claude me deu essa função pra complementar a que fiz, mas não fiz nada de incialização do LCD
-// Ainda não tenho certeza se ela funciona, pois ela é utilizando a função de inicialização de IA 
+// O claude me deu essa funcao pra complementar a que fiz, mas nao fiz nada de incializacao do LCD
+// Ainda nao tenho certeza se ela funciona, pois ela e utilizando a funcao de inicializacao de IA 
 void Exibir_Menu_Receitas(uint8_t pos) {
     uint8_t prox = (pos + 1 < NUM_RECEITAS) ? (pos + 1) : 0;
 
@@ -108,9 +108,9 @@ void Exibir_Menu_Receitas(uint8_t pos) {
     LCD_Print(Nome_da_Receita[prox]);
 }
 
-// Função que retorna a posição da receita escolhida na lista de nome de receitas, para utilizar na busca das infos 
+// Funcao que retorna a posicao da receita escolhida na lista de nome de receitas, para utilizar na busca das infos 
 uint8_t Escolhe_Receita (void) {
-    uint8_t estado_sobe = 0, estado_desce = 0, verif = 0; // Para verificação de estado do botão 
+    uint8_t estado_sobe = 0, estado_desce = 0, verif = 0; // Para verificacao de estado do botao 
     uint8_t pos = 0; 
     uint8_t atualizar = 1; 
 
@@ -128,7 +128,7 @@ uint8_t Escolhe_Receita (void) {
         }
         if (btn_click(BTN_MAIS, &estado_sobe) == 1){
            if (pos == 0) {
-                pos = NUM_RECEITAS - 1; // Retorna pra última receita
+                pos = NUM_RECEITAS - 1; // Retorna pra ultima receita
             } else {
                 pos--;
             }
@@ -140,4 +140,4 @@ uint8_t Escolhe_Receita (void) {
     return pos; 
 }
 
-//Falta as funções de timer para aplicar a variação do tempo e do duty cycle do ventilador
+//Falta as funcoes de timer para aplicar a variacao do tempo e do duty cycle do ventilador

@@ -24,7 +24,7 @@
 - [ ] Descongelar: laço de alerta sonoro a cada 2 min perguntando se continua ou finaliza
 - [ ] Virar na metade: usar `flag_virar` para dar alerta sonoro/luminoso na metade do tempo
 - [ ] `Tempo_Manual` e `Temperatura_Manual`: mostrar o valor no LCD
-- [x] Unificar `TEMPO_MIN` (main = 30, `Botões_Ajuste_Manual.c` = 0); o PDF pede 0 — ficou 0 em `airm_flayer.h`
+- [x] Unificar `TEMPO_MIN` (main = 30, `Botoes_Ajuste_Manual.c` = 0); o PDF pede 0 — ficou 0 em `airm_flayer.h`
 
 ## 3. Parte geral que falta
 
