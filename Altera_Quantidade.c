@@ -6,7 +6,7 @@ const uint16_t Dados_da_Receita[NUM_RECEITAS][NUM_COLUNAS] = {
     /* g    s  virar  C   ar% */
     { 400,   240,   1,    200,  90 },   
     { 600,   300,   1,    200,  90 },   
-    { 300,   150,   0,    180,  80 },  
+    { 300,   180,   0,    180,  80 },  
     { 600,   300,   1,    180,  80 },   
     { 300,    60,   0,    180,  80 },   
     { 500,   180,   1,    180,  80 },   
@@ -37,7 +37,7 @@ uint32_t Soma_tempo(uint16_t tempo_s, int8_t min_acrescidos) {
 }
 
 uint16_t Soma_velocidade(uint16_t velocidade, int8_t acrescimo) {
-    int32_t vel_total = (int32_t)velocidade + (int32_t)acrescimo * VENT_PASSO;
+    int32_t vel_total = (int32_t)velocidade + (int32_t)velocidade * (int32_t)acrescimo * VENT_PASSO / 100;
 
     if (vel_total > VENT_MAX)
         vel_total = VENT_MAX;
