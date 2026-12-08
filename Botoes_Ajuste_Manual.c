@@ -43,6 +43,31 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant){
 // Tem que desenvolver o botao de "ok", se vai ser o ligar ou se vai ser o receitas
 // Botei o receita por comodismo de nao ter que cuidar tempo apertado 
 
+// Fiz uma só pras duas pq ela tem o msm formato, usei como base a que foi mexida anterirmente 
+void Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo ) {
+    LCD_Clear();
+    LCD_SetCursor(0, 0);
+    char texto[17];   // 16 colunas + '\0'
+
+    if ( Tipo == 0){ 
+        Quantidade = Quantidade / 60; //tem que ver se o tempo for quebrado 
+        LCD_Print("Tempo (min):");
+
+        sprintf(texto, " %u", (unsigned)Quantidade);
+    
+        LCD_SetCursor(1, 0);   // (linha, coluna)
+        LCD_Print(texto);
+        
+    }else if (Tipo ==1){  
+        LCD_Print("Temperatura (°C):");
+
+        sprintf(texto, " %u", (unsigned)Quantidade);
+    
+        LCD_SetCursor(1, 0);   // (linha, coluna)
+        LCD_Print(texto);
+    }
+}
+
 uint16_t Tempo_Manual(void) {
      uint8_t tempo_mais = 0, tempo_menos = 0, verif = 0;
      uint16_t tempo_manual_s = TEMPO_MIN;
@@ -50,19 +75,23 @@ uint16_t Tempo_Manual(void) {
 
      while (1) {
           if (atualizar) {
-               // Exiba aqui no LCD: tempo_manual em minutos
-               atualizar = 0;
+              Exibir_Ajuste_Manual (tempo_manual_s, 0); 
+              atualizar = 0;
           }
           if (btn_click(BTN_MAIS, &tempo_mais) == 1) {
                if (tempo_manual_s + TEMPO_PASSO <= TEMPO_MAX) {
                     tempo_manual_s += TEMPO_PASSO;
                     atualizar = 1;
+               }else{
+                   tempo_manual_s = TEMPO_MAX; 
                }
           }
           if (btn_click(BTN_MENOS, &tempo_menos) == 1) {
                if (tempo_manual_s >= (uint16_t)(TEMPO_MIN + TEMPO_PASSO)) {
                     tempo_manual_s -= TEMPO_PASSO;
                     atualizar = 1;
+               }else{
+                   tempo_manual_s = TEMPO_MIN; 
                }
           }
           if (btn_click(BTN_RECEITA, &verif) == 1) {
@@ -79,19 +108,23 @@ uint16_t Temperatura_Manual(void) {
 
      while (1) {
           if (atualizar) {
-               // Exiba aqui no LCD: temp_manual_c
+               Exibir_Ajuste_Manual (temp_manual_c, 1); 
                atualizar = 0;
           }
           if (btn_click(BTN_MAIS_TEMP, &temp_mais) == 1) {
                if (temp_manual_c + TEMP_PASSO <= TEMP_MAX) {
                     temp_manual_c += TEMP_PASSO;
                     atualizar = 1;
+               }else{
+                   temp_manual_c = TEMP_MAX; 
                }
           }
           if (btn_click(BTN_MENOS_TEMP, &temp_menos) == 1) {
                if (temp_manual_c >= (uint16_t)(TEMP_MIN + TEMP_PASSO)) {
                     temp_manual_c -= TEMP_PASSO;
                     atualizar = 1;
+               }else{
+                   temp_manual_c = TEMP_MIN; 
                }
           }
           if (btn_click(BTN_RECEITA, &verif) == 1) {
