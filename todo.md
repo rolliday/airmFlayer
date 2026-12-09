@@ -28,12 +28,12 @@
 
 ## 3. Parte geral que falta
 
-- [ ] **Liga/desliga** (máquina de estados: DESLIGADO → MENU → PRONTO → PRÉ-AQUECIMENTO → COZINHANDO ⇄ PAUSADO → FIM)
-  - [ ] Segurar 2 s para ligar
-  - [ ] Segurar 3 s para desligar
-  - [ ] Toque inicia o programa selecionado
-  - [ ] Toque durante o cozimento pausa (desliga ventilador e aquecedor); novo toque retoma
-  - [ ] Cancelar programa em andamento
+- [x] **Liga/desliga** (máquina de estados: DESLIGADO → MENU → PRONTO → PRÉ-AQUECIMENTO → COZINHANDO ⇄ PAUSADO → FIM)
+  - [x] Segurar 2 s para ligar
+  - [x] Segurar 3 s para desligar
+  - [x] Toque inicia o programa selecionado
+  - [x] Toque durante o cozimento pausa (desliga ventilador e aquecedor); novo toque retoma
+  - [x] Cancelar programa em andamento
 - [ ] **Sensor de porta** (entrada GPIO): nenhuma etapa roda com a porta aberta; abrir a porta pausa o ciclo
 - [ ] **ADC do potenciômetro**: `T = 20 + adc * 200 / 4095` (0 V = 20 °C, 3,3 V = 220 °C)
 - [ ] **PWM de 8 ms (125 Hz)** via timer
@@ -49,6 +49,6 @@
 ## Ordem sugerida
 
 1. ~~Erros de compilação + `.h` comum~~ ✅
-2. Máquina de estados + liga/desliga
+2. ~~Máquina de estados + liga/desliga~~ ✅ (falta testar na placa)
 3. ADC + PWM + timer
 4. Detalhes da Opção A (virar, descongelar, potência)

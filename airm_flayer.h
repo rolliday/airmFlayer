@@ -37,7 +37,7 @@
 /* ---------------------------------------------------------------------------
  * Temperatura (em C)
  * ------------------------------------------------------------------------- */
-#define TEMP_MIN        0
+#define TEMP_MIN        20     // PDF pag. 7: temperatura minima e 20 C
 #define TEMP_MAX        220
 #define TEMP_PASSO      5
 
@@ -98,6 +98,20 @@
 #define BTN_MASK    (BTN_LIGAR | BTN_MAIS_TEMP | BTN_MENOS_TEMP | BTN_MAIS | BTN_MENOS | BTN_RECEITA)
 
 /* ---------------------------------------------------------------------------
+ * Tecla LIGAR/DESLIGAR (PDF pag. 5 e 6) - tempos em ms
+ * ------------------------------------------------------------------------- */
+#define LIGAR_T_DEBOUNCE  30     // menos que isso e ruido do botao
+#define LIGAR_T_TOQUE     1000   // soltou antes disso = toque (inicia/pausa/retoma)
+#define LIGAR_T_LIGA      2000   // segurar 2 s liga
+#define LIGAR_T_DESLIGA   3000   // segurar 3 s desliga (cancela o programa)
+
+// Eventos devolvidos por btn_ligar_evento()
+#define LIGAR_NADA        0
+#define LIGAR_TOQUE       1
+#define LIGAR_SEGURA_2S   2
+#define LIGAR_SEGURA_3S   3
+
+/* ---------------------------------------------------------------------------
  * Sensor de porta (botao da maquete)
  * ------------------------------------------------------------------------- */
 #define PORTA_PORT       GPIOB
@@ -153,6 +167,10 @@ extern const char *const Nome_da_Receita[NUM_RECEITAS];
 void     btn_init(void);
 uint8_t  btn_pressed(uint16_t pin);
 uint8_t  btn_click(uint16_t pin, uint8_t *ant);
+uint8_t  btn_ligar_evento(void);
+void     btn_ligar_consumir(void);
+uint8_t  Verifica_Desligar(void);
+extern uint8_t Pedido_Desligar;   // 1 = usuario segurou LIGAR 3 s dentro de um menu
 void     Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo); 
 uint16_t Tempo_Manual(void);
 uint16_t Temperatura_Manual(void);
@@ -171,5 +189,6 @@ void LCD_Clear(void);
 void LCD_Home(void);
 void LCD_SetCursor(uint8_t lin, uint8_t col);
 void LCD_Print(const char *str);
+void LCD_Backlight(uint8_t ligar);
 
 #endif /* AIRM_FLAYER_H */

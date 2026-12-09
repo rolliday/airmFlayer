@@ -1,4 +1,4 @@
-// So criando pra tentar organizar as ideias 
+// So criando pra tentar organizar as ideias
 
 /* USER CODE BEGIN Header */
 /* Cabecalho do arquivo (opcional) */
@@ -10,17 +10,32 @@
 /* USER CODE BEGIN Includes */
 /* Seus #include extras (ex.: <stdint.h>, <stdbool.h>, <stdio.h>, LCD, etc.) */
 #include <stdint.h>
+#include <stdio.h>         // sprintf
 #include "airm_flayer.h"   // defines, dados das receitas e prototipos comuns
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-/* Seus structs, enums e typedefs */
+// Estados da maquina (PDF pag. 5, 6 e 9)
+typedef enum {
+  EST_DESLIGADO,     // tela apagada, espera segurar LIGAR 2 s
+  EST_MENU,          // escolhe manual / descongelar / receitas
+  EST_PRONTO,        // programa escolhido, espera toque em LIGAR para iniciar
+  EST_PREAQUEC,      // so aquecedor ate chegar na temperatura
+  EST_COZINHANDO,    // ventilador + aquecedor, contando o tempo
+  EST_PAUSADO,       // tudo desligado, toque em LIGAR retoma
+  EST_FIM            // terminou, alerta e volta pro menu
+} Estado;
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 /* Os #define do projeto ficam em airm_flayer.h */
+// Funcoes escolhidas no menu
+#define FUNC_NENHUMA      0
+#define FUNC_MANUAL       1
+#define FUNC_DESCONGELAR  2
+#define FUNC_RECEITA      3
 /* USER CODE END PD */
 
 /* Private variables ---------------------------------------------------------*/
@@ -36,24 +51,44 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);   // Gerado pelo CubeMX ao habilitar o I2C1
 /* USER CODE BEGIN PFP */
-/* Prototipos das suas funcoes (ex.: Escolhe_Receita, Tempo_Manual, etc.) */
+static void Atuadores_Desligar(void);
+static void Exibir_Tela(const char *linha0, const char *linha1);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* Implementacao das suas funcoes */
+
+// Desliga ventilador e aquecedor (pausa, desligar, fim)
+static void Atuadores_Desligar(void){
+  // TODO etapa 3 (PWM): zerar o duty do TIM3 CH1 (fan) e CH2 (aquecedor)
+}
+
+// Limpa o LCD e escreve as duas linhas
+static void Exibir_Tela(const char *linha0, const char *linha1){
+  LCD_Clear();
+  LCD_SetCursor(0, 0);
+  LCD_Print(linha0);
+  LCD_SetCursor(1, 0);
+  LCD_Print(linha1);
+}
+
 /* USER CODE END 0 */
 
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-  uint8_t estado_mais = 0, estado_menos = 0, estado_rec =0; // variaveis para varificacao do botao no menu inical
-  uint8_t funcao = 4; //inicializei com um valor que nao e pra acontecer nada
-  uint8_t Pos_Receita = 0, flag_virar =0;
+  uint8_t estado_mais = 1, estado_menos = 1, estado_rec = 1; // botoes do menu inicial
+  uint8_t funcao = FUNC_NENHUMA;
+  uint8_t Pos_Receita = 0, flag_virar = 0;
   int8_t n_incremento = 0; // pode ser negativo se a quantidade diminuir
-  uint16_t Vel_ventilador = 0, Temperatura =0; 
-  uint32_t Tempo = 0; 
-  /* Variaveis locais antes de iniciar a HAL */
+  uint16_t Vel_ventilador = 0, Temperatura = 0;
+  uint32_t Tempo = 0;
+
+  Estado estado = EST_DESLIGADO;
+  Estado estado_antes_pausa = EST_DESLIGADO; // para onde voltar ao retomar
+  uint8_t entrar = 1;   // 1 = acabou de entrar no estado (desenhar tela uma vez)
+  uint8_t ev;           // evento da tecla LIGAR nesta volta do loop
+  char texto[17];       // 16 colunas + '\0'
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -72,85 +107,169 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-  /* Inicializacao do seu projeto: LCD, botoes, mensagem inicial, etc. */
   btn_init();
   LCD_Init();
-  // Ter um "AiRM Flayer" quando ligar???
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-   while (1)
+  while (1)
   {
     /* USER CODE END WHILE */
     /* USER CODE BEGIN 3 */
-    /* Fluxo principal da aplicacao (menus, leitura de botoes, controle) */
-    
-    LCD_Clear();
-    LCD_SetCursor(0, 0);      // Linha 0, coluna 0
-    LCD_Print("Ajuste Manual");
-    LCD_SetCursor(1, 0);      // Linha 1, coluna 0
-    LCD_Print("Descongelar");
-    
-    // Fiz esse while para ficar no menu de funcoes ate ter uma resposta esperada 
-    while (1){
-      // Pensei so pela posicao que ele da na interface dele la, que seria a gente escolhendo conforme a posicao 
-      if (btn_click(BTN_MAIS, &estado_mais) == 1){
-          funcao =0; 
-          break; 
-        }
-      if (btn_click(BTN_MENOS, &estado_menos) == 1){
-          funcao = 1;
-          break; 
-        }
-      if (btn_click(BTN_RECEITA, &estado_rec) == 1){
-          funcao = 2; 
-          break; 
-        }
+    ev = btn_ligar_evento();
+
+    // Segurar LIGAR 3 s desliga (e cancela o programa) de qualquer estado ligado
+    if (estado != EST_DESLIGADO && ev == LIGAR_SEGURA_3S) {
+      btn_ligar_consumir();
+      estado = EST_DESLIGADO;
+      entrar = 1;
     }
 
-    // Switch case para determinacao dos paramtros que vao ser usados a seguir 
-    switch (funcao){ 
-      case 0 :
-        //Funcoes ajuste manual  
-        Tempo = Tempo_Manual();
-        Temperatura = Temperatura_Manual();
-        Vel_ventilador = VENT_PADRAO ; 
-        //Continuar com as funcoes de processo 
+    switch (estado) {
 
-        break; 
-      case 1: 
-        //Funcoes Descongelar
-        Temperatura = TEMP_DESC;
-        Vel_ventilador = VENT_DESC;
-        Tempo = ALERTA_DESC; 
+      case EST_DESLIGADO:
+        if (entrar) {
+          Atuadores_Desligar();
+          LCD_Clear();
+          LCD_Backlight(0);
+          entrar = 0;
+        }
+        if (ev == LIGAR_SEGURA_2S) {      // segurar 2 s liga
+          btn_ligar_consumir();
+          LCD_Backlight(1);
+          Exibir_Tela("   AiRM Flyer", "");
+          HAL_Delay(1000);
+          estado = EST_MENU;
+          entrar = 1;
+        }
+        break;
 
-        break; 
-      case 2:
-        //Funcoes Receitas 
-        Pos_Receita = Escolhe_Receita();
-        n_incremento = Altera_Quantidade (Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]);
-        Tempo = Soma_tempo(Dados_da_Receita[Pos_Receita][COL_TEMPO], n_incremento);
-        Temperatura = Dados_da_Receita[Pos_Receita][COL_TEMPERATURA]; 
-        // Eu nao sei se o limite do ventilador e 100%, mas nos slides dele o "calculo" de exemplo ta errado 
-        Vel_ventilador = Soma_velocidade(Dados_da_Receita[Pos_Receita][COL_VELOCIDADE], n_incremento);
-        flag_virar = Dados_da_Receita[Pos_Receita][COL_VIRAR];
+      case EST_MENU:
+        if (entrar) {
+          Exibir_Tela("+ Ajuste Manual", "- Descongelar");
+          estado_mais = estado_menos = estado_rec = 1; // so conta clique depois de soltar
+          entrar = 0;
+        }
+        // Escolha pela posicao na tela: TEMPO+ = manual, TEMPO- = descongelar, RECEITAS = receitas
+        funcao = FUNC_NENHUMA;
+        if (btn_click(BTN_MAIS, &estado_mais) == 1)    funcao = FUNC_MANUAL;
+        if (btn_click(BTN_MENOS, &estado_menos) == 1)  funcao = FUNC_DESCONGELAR;
+        if (btn_click(BTN_RECEITA, &estado_rec) == 1)  funcao = FUNC_RECEITA;
+        if (funcao == FUNC_NENHUMA) break;
 
-        break; 
-      default: 
-        //Deu errado fodeu
-        LCD_Clear();
-        LCD_SetCursor(0, 0);      // Linha 0, coluna 0
-        LCD_Print("Opcao invalida!");
+        // Os menus abaixo travam ate confirmar; segurar LIGAR 3 s sai deles (Pedido_Desligar)
+        Pedido_Desligar = 0;
+        flag_virar = 0;
+        switch (funcao) {
+          case FUNC_MANUAL:
+            Tempo = Tempo_Manual();
+            if (!Pedido_Desligar) Temperatura = Temperatura_Manual();
+            Vel_ventilador = VENT_PADRAO;   // PDF pag. 7: ventilador padrao 80%
+            break;
+          case FUNC_DESCONGELAR:
+            Temperatura = TEMP_DESC;
+            Vel_ventilador = VENT_DESC;
+            Tempo = ALERTA_DESC;            // intervalo entre alertas, nao tem fim definido
+            break;
+          case FUNC_RECEITA:
+            Pos_Receita = Escolhe_Receita();
+            if (Pedido_Desligar) break;
+            n_incremento = Altera_Quantidade(Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]);
+            Tempo = Soma_tempo(Dados_da_Receita[Pos_Receita][COL_TEMPO], n_incremento);
+            Temperatura = Dados_da_Receita[Pos_Receita][COL_TEMPERATURA];
+            Vel_ventilador = Soma_velocidade(Dados_da_Receita[Pos_Receita][COL_VELOCIDADE], n_incremento);
+            flag_virar = Dados_da_Receita[Pos_Receita][COL_VIRAR];
+            break;
+        }
+
+        if (Pedido_Desligar) {
+          Pedido_Desligar = 0;
+          estado = EST_DESLIGADO;
+        } else {
+          estado = EST_PRONTO;
+        }
+        entrar = 1;
+        break;
+
+      case EST_PRONTO:
+        if (entrar) {
+          if (funcao == FUNC_DESCONGELAR) {
+            sprintf(texto, "Descongelar %uC", (unsigned)Temperatura);
+          } else {
+            sprintf(texto, "%uC  %02lu:%02lu", (unsigned)Temperatura,
+                    (unsigned long)(Tempo / 60), (unsigned long)(Tempo % 60));
+          }
+          Exibir_Tela(texto, "LIGAR p/ iniciar");
+          entrar = 0;
+        }
+        if (ev == LIGAR_TOQUE) {          // PDF pag. 6: toque em LIGAR inicia o programa
+          // TODO etapa 3: zerar o contador de tempo aqui (e nao no "entrar" dos estados,
+          // senao o tempo reinicia toda vez que retomar da pausa)
+          // Descongelar nao tem pre-aquecimento (PDF pag. 17)
+          estado = (funcao == FUNC_DESCONGELAR) ? EST_COZINHANDO : EST_PREAQUEC;
+          entrar = 1;
+        }
+        break;
+
+      case EST_PREAQUEC:
+        if (entrar) {
+          sprintf(texto, "Alvo: %uC", (unsigned)Temperatura);
+          Exibir_Tela("Pre-aquecendo", texto);
+          entrar = 0;
+        }
+        // TODO etapa 3: ligar so o aquecedor (PWM) e ler o ADC;
+        //               ao chegar na temperatura -> estado = EST_COZINHANDO
+        if (ev == LIGAR_TOQUE) {          // PDF pag. 6: toque pausa
+          estado_antes_pausa = estado;
+          estado = EST_PAUSADO;
+          entrar = 1;
+        }
+        break;
+
+      case EST_COZINHANDO:
+        if (entrar) {
+          Exibir_Tela("Cozinhando", "");
+          entrar = 0;
+        }
+        // TODO etapa 3: fan com Vel_ventilador, aquecedor por PWM, contar Tempo;
+        //               quando acabar -> estado = EST_FIM
+        if (ev == LIGAR_TOQUE) {
+          estado_antes_pausa = estado;
+          estado = EST_PAUSADO;
+          entrar = 1;
+        }
+        break;
+
+      case EST_PAUSADO:
+        if (entrar) {
+          Atuadores_Desligar();           // PDF pag. 6: pausa desliga ventilador e aquecedor
+          Exibir_Tela("Pausado", "LIGAR p/ retomar");
+          entrar = 0;
+        }
+        if (ev == LIGAR_TOQUE) {          // retoma de onde parou
+          estado = estado_antes_pausa;
+          entrar = 1;
+        }
+        break;
+
+      case EST_FIM:
+        if (entrar) {
+          Atuadores_Desligar();
+          Exibir_Tela("Pronto!", "LIGAR p/ menu");
+          entrar = 0;
+        }
+        // TODO: alerta luminoso (LED PA1)
+        if (ev == LIGAR_TOQUE) {
+          estado = EST_MENU;
+          entrar = 1;
+        }
         break;
     }
-    //Da para fazer funcoes de Pre aquecimento, ventilador e cozimento generica que de pra usar nas tres funcoes
-    //Fazer uma condicional para entrar na funcao de Pre aquecimento, ja que descongelar nao entra nesse processo 
-    // Eu nao sei como fazer pra aceitar o potenciometro como uma possibilidade de variacao de temperatura ...
-    // Eu não sei se entendi, mas pra mim a velocidade é a potencia do ventilador, que é o duty cycle 
 
-
-    
+    // Variaveis ainda nao usadas ate a etapa 3 (evita warning)
+    (void)Vel_ventilador;
+    (void)flag_virar;
   }
   /* USER CODE END 3 */
 }

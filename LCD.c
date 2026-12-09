@@ -10,8 +10,10 @@
 #define LCD_RS_CMD        0x00
 #define LCD_RS_DATA       0x01
 
+static uint8_t lcd_luz = LCD_BACKLIGHT;   // estado atual da luz de fundo
+
 static void lcd_i2c_write_nibble(uint8_t nibble_high, uint8_t rs){
-    uint8_t data = (nibble_high & 0xF0) | rs | LCD_BACKLIGHT;
+    uint8_t data = (nibble_high & 0xF0) | rs | lcd_luz;
     HAL_I2C_Master_Transmit(&hi2c1, LCD_I2C_ADDR, &data, 1, 100);
     
     data |= LCD_ENABLE;
@@ -62,6 +64,12 @@ void LCD_SetCursor(uint8_t lin, uint8_t col) {
         col = 15;
     }
     lcd_i2c_send_byte((uint8_t)(0x80 | (base + col)), LCD_RS_CMD);
+}
+
+// Liga (1) ou apaga (0) a luz de fundo - usado no estado DESLIGADO
+void LCD_Backlight(uint8_t ligar) {
+    lcd_luz = ligar ? LCD_BACKLIGHT : 0;
+    HAL_I2C_Master_Transmit(&hi2c1, LCD_I2C_ADDR, &lcd_luz, 1, 100);
 }
 
 void LCD_Print(const char *str) {

@@ -63,12 +63,13 @@ void Exibir_Quantidade_Atual (uint16_t Quantidade) {
 // Funcao para alterar a quantidade 
 // Eu acho que nao precisa guardar a info da quantidade feita e retorna somente o incremento ou decremento 
 int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
-    uint8_t estado_mais = 0, estado_menos = 0, verif = 0;
+    uint8_t estado_mais = 1, estado_menos = 1, verif = 1; // 1 = so conta clique depois de soltar
     int8_t variado = 0; 
     uint8_t atualizar = 1;
     uint16_t Quantidade_Atual = Quantidade_Fixa; 
 
     while(1){
+        if (Verifica_Desligar()) break; // segurou LIGAR 3 s
         if (atualizar){
             Exibir_Quantidade_Atual(Quantidade_Atual); 
             atualizar = 0; 
@@ -110,11 +111,12 @@ void Exibir_Menu_Receitas(uint8_t pos) {
 
 // Funcao que retorna a posicao da receita escolhida na lista de nome de receitas, para utilizar na busca das infos 
 uint8_t Escolhe_Receita (void) {
-    uint8_t estado_sobe = 0, estado_desce = 0, verif = 0; // Para verificacao de estado do botao 
+    uint8_t estado_sobe = 1, estado_desce = 1, verif = 1; // Para verificacao de estado do botao 
     uint8_t pos = 0; 
     uint8_t atualizar = 1; 
 
     while (1){
+        if (Verifica_Desligar()) break; // segurou LIGAR 3 s
         if (atualizar) {
             Exibir_Menu_Receitas(pos);
             atualizar = 0;

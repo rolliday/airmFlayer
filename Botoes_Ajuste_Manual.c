@@ -1,6 +1,7 @@
 // Inicializar os botoes
 
 #include <stdint.h>
+#include <stdio.h>    // sprintf
 #include "airm_flayer.h"   // HAL, defines dos botoes e limites de tempo/temperatura
 
 // Assumo que nao sei o que ta acontecendo, pois essa STM32CubeIDE e uma desgraca 
@@ -39,6 +40,68 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant){
     return clique;
 }
 
+/* ---------------------------------------------------------------------------
+ * Tecla LIGAR/DESLIGAR
+ * Diferencia toque, segurar 2 s e segurar 3 s usando HAL_GetTick().
+ * Nao trava o programa: tem que ser chamada a cada volta do loop.
+ * ------------------------------------------------------------------------- */
+static uint8_t  ligar_preso = 0;       // botao esta apertado agora?
+static uint8_t  ligar_consumido = 0;   // evento ja foi usado: ignora ate soltar
+static uint8_t  ligar_avisou_2s = 0;
+static uint8_t  ligar_avisou_3s = 0;
+static uint32_t ligar_inicio = 0;      // tick (ms) em que comecou a apertar
+
+uint8_t btn_ligar_evento(void){
+    uint32_t agora = HAL_GetTick();
+    uint32_t duracao;
+    uint8_t evento = LIGAR_NADA;
+
+    if (btn_pressed(BTN_LIGAR)) {
+        if (!ligar_preso) {            // acabou de apertar
+            ligar_preso = 1;
+            ligar_inicio = agora;
+            ligar_avisou_2s = 0;
+            ligar_avisou_3s = 0;
+        }
+        duracao = agora - ligar_inicio;
+        if (!ligar_consumido) {
+            if (duracao >= LIGAR_T_DESLIGA && !ligar_avisou_3s) {
+                ligar_avisou_3s = 1;
+                evento = LIGAR_SEGURA_3S;
+            } else if (duracao >= LIGAR_T_LIGA && !ligar_avisou_2s) {
+                ligar_avisou_2s = 1;
+                evento = LIGAR_SEGURA_2S;
+            }
+        }
+    } else if (ligar_preso) {          // acabou de soltar
+        duracao = agora - ligar_inicio;
+        ligar_preso = 0;
+        if (!ligar_consumido && duracao >= LIGAR_T_DEBOUNCE && duracao < LIGAR_T_TOQUE) {
+            evento = LIGAR_TOQUE;
+        }
+        ligar_consumido = 0;
+    }
+    return evento;
+}
+
+// Chamar depois de agir num evento de segurar, para o mesmo aperto nao gerar outro
+// (ex.: ligou com 2 s e o dedo continua ate 3 s -> nao pode desligar)
+void btn_ligar_consumir(void){
+    ligar_consumido = 1;
+}
+
+// Usada dentro dos menus que travam (Tempo_Manual, Escolhe_Receita...):
+// se o usuario segurar LIGAR 3 s, marca o pedido e o menu sai do loop
+uint8_t Pedido_Desligar = 0;
+
+uint8_t Verifica_Desligar(void){
+    if (btn_ligar_evento() == LIGAR_SEGURA_3S) {
+        btn_ligar_consumir();
+        Pedido_Desligar = 1;
+    }
+    return Pedido_Desligar;
+}
+
 // Pretendo fazer as funcoes que acrescem ou descrescem temp e tempo 
 // Tem que desenvolver o botao de "ok", se vai ser o ligar ou se vai ser o receitas
 // Botei o receita por comodismo de nao ter que cuidar tempo apertado 
@@ -69,11 +132,12 @@ void Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo ) {
 }
 
 uint16_t Tempo_Manual(void) {
-     uint8_t tempo_mais = 0, tempo_menos = 0, verif = 0;
+     uint8_t tempo_mais = 1, tempo_menos = 1, verif = 1; // 1 = so conta clique depois de soltar
      uint16_t tempo_manual_s = TEMPO_MIN;
      uint8_t atualizar = 1;
 
      while (1) {
+          if (Verifica_Desligar()) break; // segurou LIGAR 3 s
           if (atualizar) {
               Exibir_Ajuste_Manual (tempo_manual_s, 0); 
               atualizar = 0;
@@ -106,11 +170,12 @@ uint16_t Tempo_Manual(void) {
 }
 
 uint16_t Temperatura_Manual(void) {
-     uint8_t temp_mais = 0, temp_menos = 0, verif = 0;
+     uint8_t temp_mais = 1, temp_menos = 1, verif = 1;  // 1 = so conta clique depois de soltar
      uint16_t temp_manual_c = TEMP_MIN;
      uint8_t atualizar = 1;
 
      while (1) {
+          if (Verifica_Desligar()) break; // segurou LIGAR 3 s
           if (atualizar) {
                Exibir_Ajuste_Manual (temp_manual_c, 1); 
                atualizar = 0;
