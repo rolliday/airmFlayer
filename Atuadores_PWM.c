@@ -1,4 +1,4 @@
-// PWM do ventilador e do aquecedor (PDF pag. 12 e 13)
+// PWM do ventilador e do aquecedor 
 // TIM3, periodo de 8 ms:  CH1 = PA6 -> motor da maquete | CH2 = PA7 -> aquecedor (osciloscopio)
 
 #include <stdint.h>
@@ -11,7 +11,7 @@ static uint32_t pct_para_ccr(uint8_t pct){
     return ((uint32_t)(PWM_PERIODO + 1) * pct) / 100;
 }
 
-// Liga os dois canais com duty 0 (chamar uma vez na inicializacao)
+// Liga os dois canais com duty 0 
 void PWM_Init(void){
     __HAL_TIM_SET_COMPARE(&htim3, PWM_CANAL_FAN, 0);
     __HAL_TIM_SET_COMPARE(&htim3, PWM_CANAL_AQUEC, 0);
@@ -40,7 +40,7 @@ uint8_t Duty_Aquecedor(uint16_t atual, uint16_t alvo){
     return (uint8_t)duty;
 }
 
-// Quantidade acima da receita aumenta a potencia do aquecedor (PDF pag. 18).
+// Quantidade acima da receita aumenta a potencia do aquecedor
 // O PDF nao da o valor; usamos a mesma regra da ventilacao:
 // +AQ_PASSO_QTD % do duty calculado a cada 100 g acima (a temperatura alvo nao muda)
 uint8_t Duty_Com_Quantidade(uint8_t duty, int8_t n_incremento){
@@ -51,9 +51,7 @@ uint8_t Duty_Com_Quantidade(uint8_t duty, int8_t n_incremento){
     return (uint8_t)total;
 }
 
-/* ---------------------------------------------------------------------------
- * LEDs - alerta (PA1, acende em nivel ALTO) e ligado (PC13, LED da placa, acende em nivel BAIXO)
- * ------------------------------------------------------------------------- */
+// LEDs alerta, PA1, acende em nivel ALTO e LED da placa acende em nivel BAIXO
 void LED_Init(void){
     GPIO_InitTypeDef g = {0};
 
@@ -81,8 +79,6 @@ void LED_Ligado(uint8_t ligar){
     HAL_GPIO_WritePin(LED_LIGADO_PORT, LED_LIGADO_PIN, ligar ? GPIO_PIN_RESET : GPIO_PIN_SET); // invertido
 }
 
-// Alvo do pre-aquecimento ao longo da rampa (PDF pag. 10):
-// sobe em linha reta de t0 (temperatura ao iniciar) ate tf em PREAQ_T_MIN_MS
 uint16_t Alvo_Rampa(uint16_t t0, uint16_t tf, uint32_t ms){
     if (t0 >= tf || ms >= PREAQ_T_MIN_MS) return tf;
     return (uint16_t)(t0 + (uint32_t)(tf - t0) * ms / PREAQ_T_MIN_MS);
