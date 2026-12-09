@@ -1,0 +1,41 @@
+// PWM do ventilador e do aquecedor (PDF pag. 12 e 13)
+// TIM3, periodo de 8 ms:  CH1 = PA6 -> motor da maquete | CH2 = PA7 -> aquecedor (osciloscopio)
+
+#include <stdint.h>
+#include "airm_flayer.h"   // HAL, extern htim3, PWM_* e AQ_*
+
+// Converte % em valor do registrador de comparacao (CCR)
+// 100% -> 8000 (> ARR = 7999): saida fica sempre em nivel alto
+static uint32_t pct_para_ccr(uint8_t pct){
+    if (pct > 100) pct = 100;
+    return ((uint32_t)(PWM_PERIODO + 1) * pct) / 100;
+}
+
+// Liga os dois canais com duty 0 (chamar uma vez na inicializacao)
+void PWM_Init(void){
+    __HAL_TIM_SET_COMPARE(&htim3, PWM_CANAL_FAN, 0);
+    __HAL_TIM_SET_COMPARE(&htim3, PWM_CANAL_AQUEC, 0);
+    HAL_TIM_PWM_Start(&htim3, PWM_CANAL_FAN);
+    HAL_TIM_PWM_Start(&htim3, PWM_CANAL_AQUEC);
+}
+
+void PWM_Fan(uint8_t pct){
+    __HAL_TIM_SET_COMPARE(&htim3, PWM_CANAL_FAN, pct_para_ccr(pct));
+}
+
+void PWM_Aquecedor(uint8_t pct){
+    __HAL_TIM_SET_COMPARE(&htim3, PWM_CANAL_AQUEC, pct_para_ccr(pct));
+}
+
+// Duty do aquecedor conforme a distancia ate a temperatura alvo (controle proporcional)
+//   muito abaixo do alvo  -> 100%
+//   no alvo               -> AQ_DUTY_MANTER (so repoe o calor perdido)
+//   acima do alvo         -> diminui ate 0%
+uint8_t Duty_Aquecedor(uint16_t atual, uint16_t alvo){
+    int32_t erro = (int32_t)alvo - (int32_t)atual;            // positivo = falta calor
+    int32_t duty = AQ_DUTY_MANTER + erro * AQ_GANHO_X10 / 10;
+
+    if (duty > 100) duty = 100;
+    if (duty < 0)   duty = 0;
+    return (uint8_t)duty;
+}

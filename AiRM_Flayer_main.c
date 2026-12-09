@@ -43,6 +43,8 @@ typedef enum {
 I2C_HandleTypeDef hi2c1;
 // Gerado pelo CubeMX ao habilitar o ADC1 IN0 (usado pelo Sensor_Temperatura.c)
 ADC_HandleTypeDef hadc1;
+// Gerado pelo CubeMX ao habilitar o TIM3 CH1/CH2 em PWM (usado pelo Atuadores_PWM.c)
+TIM_HandleTypeDef htim3;
 
 /* USER CODE BEGIN PV */
 /* Suas variaveis globais (ex.: lista de receitas, estado atual) */
@@ -53,6 +55,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);   // Gerado pelo CubeMX ao habilitar o I2C1
 static void MX_ADC1_Init(void);   // Gerado pelo CubeMX ao habilitar o ADC1
+static void MX_TIM3_Init(void);   // Gerado pelo CubeMX ao habilitar o TIM3
 /* USER CODE BEGIN PFP */
 static void Atuadores_Desligar(void);
 static void Exibir_Tela(const char *linha0, const char *linha1);
@@ -63,7 +66,8 @@ static void Exibir_Tela(const char *linha0, const char *linha1);
 
 // Desliga ventilador e aquecedor (pausa, desligar, fim)
 static void Atuadores_Desligar(void){
-  // TODO etapa 3 (PWM): zerar o duty do TIM3 CH1 (fan) e CH2 (aquecedor)
+  PWM_Fan(0);
+  PWM_Aquecedor(0);
 }
 
 // Limpa o LCD e escreve as duas linhas
@@ -114,8 +118,10 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C1_Init();
   MX_ADC1_Init();
+  MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
   HAL_ADCEx_Calibration_Start(&hadc1);   // calibra o ADC uma vez ao ligar (STM32F1)
+  PWM_Init();                            // TIM3 CH1/CH2 rodando com duty 0
   btn_init();
   porta_init();
   LCD_Init();
@@ -253,8 +259,10 @@ int main(void)
           LCD_Print(texto);
           temp_tela = temp_atual;
         }
-        // TODO etapa 3: ligar so o aquecedor (PWM) e ler o ADC;
-        //               ao chegar na temperatura -> estado = EST_COZINHANDO
+        // PDF pag. 10: no pre-aquecimento so o aquecedor fica ligado
+        PWM_Fan(0);
+        PWM_Aquecedor(Duty_Aquecedor(temp_atual, Temperatura));
+        // TODO pre-aquecimento: ao chegar na temperatura (rampa min. 20 s) -> EST_COZINHANDO
         if (ev == LIGAR_TOQUE) {          // PDF pag. 6: toque pausa
           estado_antes_pausa = estado;
           estado = EST_PAUSADO;
@@ -274,8 +282,10 @@ int main(void)
           LCD_Print(texto);
           temp_tela = temp_atual;
         }
-        // TODO etapa 3: fan com Vel_ventilador, aquecedor por PWM, contar Tempo;
-        //               quando acabar -> estado = EST_FIM
+        // PDF pag. 12 e 13: ventilador e aquecedor por PWM
+        PWM_Fan((uint8_t)Vel_ventilador);
+        PWM_Aquecedor(Duty_Aquecedor(temp_atual, Temperatura));
+        // TODO contagem do tempo: quando Tempo acabar -> estado = EST_FIM
         if (ev == LIGAR_TOQUE) {
           estado_antes_pausa = estado;
           estado = EST_PAUSADO;
@@ -310,8 +320,7 @@ int main(void)
         break;
     }
 
-    // Variaveis ainda nao usadas ate a etapa 3 (evita warning)
-    (void)Vel_ventilador;
+    // Ainda nao usada ate o alerta de virar (evita warning)
     (void)flag_virar;
   }
   /* USER CODE END 3 */

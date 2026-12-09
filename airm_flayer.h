@@ -152,6 +152,11 @@
 #define PWM_CANAL_FAN    TIM_CHANNEL_1  // PA6 -> motor da maquete
 #define PWM_CANAL_AQUEC  TIM_CHANNEL_2  // PA7 -> osciloscopio
 
+// Controle do aquecedor: duty = AQ_DUTY_MANTER + (alvo - atual) * AQ_GANHO_X10 / 10
+// Com 30 e 35: 100% quando falta 20 C ou mais, 30% no alvo, 0% quando passa ~9 C
+#define AQ_DUTY_MANTER   30             // % no alvo
+#define AQ_GANHO_X10     35             // 3,5 % por grau C
+
 /* ---------------------------------------------------------------------------
  * Perifericos definidos no main.c (CubeMX)
  * ------------------------------------------------------------------------- */
@@ -194,6 +199,12 @@ uint8_t  Escolhe_Receita(void);
 uint16_t ADC_Ler_Pot(void);
 uint16_t ADC_Para_Temperatura(uint16_t adc);
 uint16_t Le_Temperatura(void);
+
+// Atuadores_PWM.c
+void     PWM_Init(void);
+void     PWM_Fan(uint8_t pct);
+void     PWM_Aquecedor(uint8_t pct);
+uint8_t  Duty_Aquecedor(uint16_t atual, uint16_t alvo);
 
 // LCD.c
 void LCD_Init(void);

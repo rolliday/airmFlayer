@@ -36,9 +36,9 @@
   - [x] Cancelar programa em andamento
 - [x] **Sensor de porta** (entrada GPIO): nenhuma etapa roda com a porta aberta; abrir a porta pausa o ciclo
 - [x] **ADC do potenciômetro**: `T = 20 + adc * 200 / 4095` (0 V = 20 °C, 3,3 V = 220 °C)
-- [ ] **PWM de 8 ms (125 Hz)** via timer
-  - [ ] Ventilador: duty = velocidade da receita (80% no manual)
-  - [ ] Aquecedor: duty controlado pelo programa (ex.: 100% abaixo do alvo, menor perto dele)
+- [x] **PWM de 8 ms (125 Hz)** via timer
+  - [x] Ventilador: duty = velocidade da receita (80% no manual)
+  - [x] Aquecedor: duty controlado pelo programa (ex.: 100% abaixo do alvo, menor perto dele)
 - [ ] **Pré-aquecimento**: só aquecedor ligado até atingir a temperatura alvo, rampa mínima de 20 s (descongelar pula esta etapa)
 - [ ] **Contagem do tempo** com `HAL_GetTick()` ou interrupção de timer (sem `HAL_Delay`), iniciando só após o pré-aquecimento
 - [ ] **Tela durante o cozimento**: tempo restante (mm:ss), temperatura atual/alvo e etapa
