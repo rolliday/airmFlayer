@@ -4,13 +4,13 @@
 
 const uint16_t Dados_da_Receita[NUM_RECEITAS][NUM_COLUNAS] = {
     /* g    s  virar  C   ar% */
-    { 400,   240,   1,    200,  90 },   
-    { 600,   300,   1,    200,  90 },   
-    { 300,   180,   0,    180,  80 },  
-    { 600,   300,   1,    180,  80 },   
-    { 300,    60,   0,    180,  80 },   
-    { 500,   180,   1,    180,  80 },   
-    { 500,   300,   0,    160,  60 },   
+    { 400,   240,   1,    200,  90 },   // Batata palito
+    { 600,   300,   1,    200,  90 },   // Coxinha de frango
+    { 300,   180,   0,    180,  80 },   // Peixe
+    { 600,   300,   1,    180,  80 },   // Carne
+    { 300,    60,   0,    180,  80 },   // Pizza
+    { 500,   180,   1,    180,  80 },   // Vegetais
+    { 500,   300,   0,    160,  60 },   // Bolo
 };
 
 // Os nomes ficam de fora pois sao textos, conseguir usar no LCD 

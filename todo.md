@@ -16,8 +16,8 @@
 
 ## 2. Erros de lógica (Opção A)
 
-- [ ] Peixe: tempo está `150` s, deve ser `180` s (3 min)
-- [ ] `Soma_velocidade`: usar 5% **do valor inicial** por 100 g (`vel + n * vel * 5 / 100`); ex.: carne 900 g → 80 + 3×4 = 92%
+- [x] Peixe: tempo está `150` s, deve ser `180` s (3 min) — já estava 180 s; tabela inteira conferida com a pág. 16
+- [x] `Soma_velocidade`: usar 5% **do valor inicial** por 100 g (`vel + n * vel * 5 / 100`); ex.: carne 900 g → 80 + 3×4 = 92%  — conferido: carne 900 g dá 8 min e 92%
 - [ ] Decidir o comportamento quando a quantidade fica abaixo da padrão (ignorar ou reduzir) e tratar o caso negativo
 - [ ] Quantidade também deve afetar a potência do aquecedor (duty do PWM)
 - [ ] Descongelar: definir `Tempo` (hoje fica o valor do ciclo anterior)
