@@ -1,5 +1,3 @@
-// So criando pra tentar organizar as ideias
-
 /* USER CODE BEGIN Header */
 /* Cabecalho do arquivo (opcional) */
 /* USER CODE END Header */
@@ -173,9 +171,8 @@ int main(void)
     }
     porta_ant = porta;
 
-    // Os ajustes so sao lidos no MENU; aqui so avisa que estao bloqueados.
-    // (durante a pergunta do descongelar o RECEITAS e a resposta, e durante o alerta
-    //  de virar a linha 1 esta ocupada, entao nao entra aqui)
+    // Os ajustes so sao lidos no MENU, aqui so avisa que estao bloqueados
+    // durante a pergunta do descongelar o RECEITAS e a resposta, e durante o alerta de virar a linha 1 esta ocupada, entao nao entra aqui
     if ((estado == EST_PREAQUEC || estado == EST_COZINHANDO || estado == EST_PAUSADO)
         && !desc_pergunta && !virar_alerta && btn_ajuste_click()) {
       LCD_SetCursor(1, 0);
@@ -237,15 +234,18 @@ int main(void)
         switch (funcao) {
           case FUNC_MANUAL:
             Tempo = Tempo_Manual();
-            if (!Pedido_Desligar) 
-              Temperatura = Temperatura_Manual();
+            Temperatura = Temperatura_Manual();
+            if (!Pedido_Desligar)   //Rever essa parte, pois tava estranha 
+              break; 
             Vel_ventilador = VENT_PADRAO;   
             break;
+          
           case FUNC_DESCONGELAR:
             Temperatura = TEMP_DESC;
             Vel_ventilador = VENT_DESC;
             Tempo = ALERTA_DESC;            // intervalo entre alertas, nao tem fim definido
             break;
+          
           case FUNC_RECEITA:
             Pos_Receita = Escolhe_Receita();
             if (Pedido_Desligar) 
