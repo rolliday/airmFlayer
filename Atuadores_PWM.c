@@ -39,3 +39,10 @@ uint8_t Duty_Aquecedor(uint16_t atual, uint16_t alvo){
     if (duty < 0)   duty = 0;
     return (uint8_t)duty;
 }
+
+// Alvo do pre-aquecimento ao longo da rampa (PDF pag. 10):
+// sobe em linha reta de t0 (temperatura ao iniciar) ate tf em PREAQ_T_MIN_MS
+uint16_t Alvo_Rampa(uint16_t t0, uint16_t tf, uint32_t ms){
+    if (t0 >= tf || ms >= PREAQ_T_MIN_MS) return tf;
+    return (uint16_t)(t0 + (uint32_t)(tf - t0) * ms / PREAQ_T_MIN_MS);
+}

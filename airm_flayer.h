@@ -158,6 +158,11 @@
 #define AQ_GANHO_X10     35             // 3,5 % por grau C
 
 /* ---------------------------------------------------------------------------
+ * Pre-aquecimento (PDF pag. 10)
+ * ------------------------------------------------------------------------- */
+#define PREAQ_T_MIN_MS   20000          // rampa minima de 20 s
+
+/* ---------------------------------------------------------------------------
  * Perifericos definidos no main.c (CubeMX)
  * ------------------------------------------------------------------------- */
 extern I2C_HandleTypeDef hi2c1;   // LCD
@@ -205,6 +210,7 @@ void     PWM_Init(void);
 void     PWM_Fan(uint8_t pct);
 void     PWM_Aquecedor(uint8_t pct);
 uint8_t  Duty_Aquecedor(uint16_t atual, uint16_t alvo);
+uint16_t Alvo_Rampa(uint16_t t0, uint16_t tf, uint32_t ms);
 
 // LCD.c
 void LCD_Init(void);

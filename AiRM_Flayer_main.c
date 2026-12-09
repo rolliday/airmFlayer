@@ -99,6 +99,11 @@ int main(void)
   uint16_t temp_atual = POT_TEMP_MIN;  // temperatura lida do potenciometro (C)
   uint16_t temp_tela = 0;              // ultimo valor escrito no LCD
   uint32_t t_leitura = 0;              // tick da ultima leitura do ADC
+  uint16_t temp_inicial = 0;           // temperatura ao iniciar o pre-aquecimento (inicio da rampa)
+  uint32_t preaq_ms = 0;               // tempo de pre-aquecimento ja passado (nao conta pausa)
+  uint32_t t_ult = 0;                  // tick da volta anterior do loop (para somar tempo)
+  uint32_t seg_tela = 0;               // segundos ja escritos no LCD
+  uint32_t agora;
   char texto[17];       // 16 colunas + '\0'
   /* USER CODE END 1 */
 
@@ -239,8 +244,11 @@ int main(void)
           entrar = 0;
         }
         if (ev == LIGAR_TOQUE && porta) { // PDF pag. 6: toque em LIGAR inicia o programa
-          // TODO etapa 3: zerar o contador de tempo aqui (e nao no "entrar" dos estados,
-          // senao o tempo reinicia toda vez que retomar da pausa)
+          // Contadores zerados aqui (e nao no "entrar" dos estados),
+          // senao reiniciariam toda vez que retomar da pausa
+          preaq_ms = 0;
+          temp_inicial = temp_atual;
+          // TODO contagem do tempo: zerar o contador do cozimento aqui tambem
           // Descongelar nao tem pre-aquecimento (PDF pag. 17)
           estado = (funcao == FUNC_DESCONGELAR) ? EST_COZINHANDO : EST_PREAQUEC;
           entrar = 1;
@@ -248,21 +256,40 @@ int main(void)
         break;
 
       case EST_PREAQUEC:
+        agora = HAL_GetTick();
         if (entrar) {
-          Exibir_Tela("Pre-aquecendo", "");
+          Exibir_Tela("", "");
           temp_tela = 0xFFFF;             // forca escrever a temperatura
+          seg_tela = 0xFFFFFFFF;          // forca escrever os segundos
+          t_ult = agora;                  // ao retomar da pausa, nao conta o tempo parado
           entrar = 0;
         }
-        if (temp_atual != temp_tela) {    // so reescreve a linha 1 quando muda
+        preaq_ms += agora - t_ult;        // soma so o tempo que passou neste estado
+        t_ult = agora;
+
+        if (preaq_ms / 1000 != seg_tela) {   // linha 0: segundos de pre-aquecimento
+          seg_tela = preaq_ms / 1000;
+          sprintf(texto, "Pre-aquec. %3lus", (unsigned long)seg_tela);
+          LCD_SetCursor(0, 0);
+          LCD_Print(texto);
+        }
+        if (temp_atual != temp_tela) {    // linha 1: temperatura atual e alvo final
           sprintf(texto, "%3uC  alvo %3uC", (unsigned)temp_atual, (unsigned)Temperatura);
           LCD_SetCursor(1, 0);
           LCD_Print(texto);
           temp_tela = temp_atual;
         }
-        // PDF pag. 10: no pre-aquecimento so o aquecedor fica ligado
+
+        // PDF pag. 10: so o aquecedor ligado; o alvo sobe em rampa de 20 s
         PWM_Fan(0);
-        PWM_Aquecedor(Duty_Aquecedor(temp_atual, Temperatura));
-        // TODO pre-aquecimento: ao chegar na temperatura (rampa min. 20 s) -> EST_COZINHANDO
+        PWM_Aquecedor(Duty_Aquecedor(temp_atual, Alvo_Rampa(temp_inicial, Temperatura, preaq_ms)));
+
+        // Terminou: passou a rampa minima E chegou na temperatura desejada
+        if (preaq_ms >= PREAQ_T_MIN_MS && temp_atual >= Temperatura) {
+          estado = EST_COZINHANDO;
+          entrar = 1;
+          break;
+        }
         if (ev == LIGAR_TOQUE) {          // PDF pag. 6: toque pausa
           estado_antes_pausa = estado;
           estado = EST_PAUSADO;
