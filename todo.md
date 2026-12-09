@@ -44,11 +44,11 @@
 - [x] **Tela durante o cozimento**: tempo restante (mm:ss), temperatura atual/alvo e etapa
 - [x] **Fim do ciclo**: desligar tudo e alerta com o LED (PA1)
 - [x] **LEDs de estado**: ligado = PC13 (LED da placa), alerta = PA1; aquecedor visto no osciloscópio (PA7) e ventilador na maquete (PA6)
-- [ ] Bloquear ajustes de tempo/temperatura enquanto houver alimento em preparo
+- [x] Bloquear ajustes de tempo/temperatura enquanto houver alimento em preparo (mostra "Ajuste bloqueado")
 
 ## Ordem sugerida
 
 1. ~~Erros de compilação + `.h` comum~~ ✅
 2. ~~Máquina de estados + liga/desliga~~ ✅ (falta testar na placa)
-3. ADC + PWM + timer
+3. ~~ADC + PWM + timer~~ ✅ (falta testar na placa)
 4. Detalhes da Opção A (virar, descongelar, potência)

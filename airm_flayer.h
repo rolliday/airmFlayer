@@ -135,6 +135,9 @@
 #define LED_LIGADO_PIN   GPIO_PIN_13    // LED da placa, acende em nivel BAIXO
 #define LED_T_PISCA      250            // ms entre piscadas do alerta
 
+// Tempo que a mensagem "Ajuste bloqueado" fica na tela (ms)
+#define AVISO_T_MS       1500
+
 /* ---------------------------------------------------------------------------
  * Sensor de temperatura (potenciometro da maquete) - PA0 / ADC1_IN0
  * 0 V = 20 C | 3,3 V = 220 C (PDF pag. 15)
@@ -183,6 +186,7 @@ extern const char *const Nome_da_Receita[NUM_RECEITAS];
 void     btn_init(void);
 uint8_t  btn_pressed(uint16_t pin);
 uint8_t  btn_click(uint16_t pin, uint8_t *ant);
+uint8_t  btn_ajuste_click(void);
 uint8_t  btn_ligar_evento(void);
 void     btn_ligar_consumir(void);
 uint8_t  Verifica_Desligar(void);

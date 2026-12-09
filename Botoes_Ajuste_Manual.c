@@ -102,6 +102,20 @@ uint8_t Verifica_Desligar(void){
     return Pedido_Desligar;
 }
 
+// Devolve 1 se algum botao de ajuste (TEMP+-, TEMPO+-, RECEITAS) foi clicado.
+// Usada durante o preparo so para avisar que os ajustes estao bloqueados (PDF pag. 7 e 8).
+uint8_t btn_ajuste_click(void){
+    static uint8_t ant[5] = {1, 1, 1, 1, 1};   // 1 = so conta clique depois de soltar
+    uint8_t clique = 0;
+
+    if (btn_click(BTN_MAIS_TEMP,  &ant[0])) clique = 1;
+    if (btn_click(BTN_MENOS_TEMP, &ant[1])) clique = 1;
+    if (btn_click(BTN_MAIS,       &ant[2])) clique = 1;
+    if (btn_click(BTN_MENOS,      &ant[3])) clique = 1;
+    if (btn_click(BTN_RECEITA,    &ant[4])) clique = 1;
+    return clique;
+}
+
 /* ---------------------------------------------------------------------------
  * Sensor de porta (botao da maquete, PB11) - PDF pag. 9
  * ------------------------------------------------------------------------- */

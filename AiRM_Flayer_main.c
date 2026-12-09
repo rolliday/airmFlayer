@@ -109,6 +109,8 @@ int main(void)
   uint32_t agora;
   uint32_t t_pisca = 0;                // tick da ultima troca do LED de alerta
   uint8_t  led_aceso = 0;
+  uint8_t  aviso = 0;                  // 1 = "Ajuste bloqueado" esta na linha 1 do LCD
+  uint32_t t_aviso = 0;                // tick em que o aviso apareceu
   char texto[32];       // 16 colunas + folga (o sprintf nao estoura se um valor vier maior)
   /* USER CODE END 1 */
 
@@ -165,6 +167,21 @@ int main(void)
       entrar = 1;
     }
     porta_ant = porta;
+
+    // PDF pag. 7 e 8: ajustes so funcionam sem produto em preparo.
+    // Os ajustes so sao lidos no MENU; aqui so avisa que estao bloqueados.
+    if ((estado == EST_PREAQUEC || estado == EST_COZINHANDO || estado == EST_PAUSADO)
+        && btn_ajuste_click()) {
+      LCD_SetCursor(1, 0);
+      LCD_Print("Ajuste bloqueado");
+      aviso = 1;
+      t_aviso = HAL_GetTick();
+    }
+    if (aviso && HAL_GetTick() - t_aviso >= AVISO_T_MS) {   // tempo do aviso acabou
+      aviso = 0;
+      temp_tela = 0xFFFF;               // pre-aquec./cozinhando: reescreve a temperatura
+      if (estado == EST_PAUSADO) entrar = 1;   // pausado: redesenha a tela
+    }
 
     // Le a temperatura (potenciometro) a cada 100 ms
     if (HAL_GetTick() - t_leitura >= 100) {
@@ -281,8 +298,8 @@ int main(void)
           LCD_SetCursor(0, 0);
           LCD_Print(texto);
         }
-        if (temp_atual != temp_tela) {    // linha 1: temperatura atual e alvo final
-          sprintf(texto, "%3uC  alvo %3uC", (unsigned)temp_atual, (unsigned)Temperatura);
+        if (!aviso && temp_atual != temp_tela) {    // linha 1: temperatura atual e alvo final
+          sprintf(texto, "%3uC  alvo %3uC ", (unsigned)temp_atual, (unsigned)Temperatura);
           LCD_SetCursor(1, 0);
           LCD_Print(texto);
           temp_tela = temp_atual;
@@ -338,8 +355,8 @@ int main(void)
           LCD_SetCursor(0, 0);
           LCD_Print(texto);
         }
-        if (temp_atual != temp_tela) {
-          sprintf(texto, "%3uC  alvo %3uC", (unsigned)temp_atual, (unsigned)Temperatura);
+        if (!aviso && temp_atual != temp_tela) {
+          sprintf(texto, "%3uC  alvo %3uC ", (unsigned)temp_atual, (unsigned)Temperatura);
           LCD_SetCursor(1, 0);
           LCD_Print(texto);
           temp_tela = temp_atual;
