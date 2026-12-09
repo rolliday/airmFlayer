@@ -28,7 +28,7 @@ uint8_t btn_pressed(uint16_t pin){
     #endif
 }
 
-/* retorna 1 uma unica vez por clique (borda + debounce) */
+// retorna 1 uma unica vez por clique (borda + debounce) 
 uint8_t btn_click(uint16_t pin, uint8_t *ant){
     uint8_t agora = btn_pressed(pin), clique = 0;
     if (agora && !*ant) {
@@ -169,17 +169,16 @@ void Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo ) {
 
         sprintf(texto, " %u:%02u", (unsigned)(Quantidade / 60), (unsigned)(Quantidade % 60));
 
-        LCD_SetCursor(1, 0);   // (linha, coluna)
+        LCD_SetCursor(1, 0);  
         LCD_Print(texto);
 
     }else if (Tipo ==1){
         // 0xDF e o simbolo de grau na tabela de caracteres do LCD (HD44780);
-        // o "°" do arquivo-fonte vira 2 bytes errados. Texto com 15 colunas (cabe em 16)
         LCD_Print("Temperatura \xDF" "C:");
 
         sprintf(texto, " %u", (unsigned)Quantidade);
     
-        LCD_SetCursor(1, 0);   // (linha, coluna)
+        LCD_SetCursor(1, 0);  
         LCD_Print(texto);
     }
 }
