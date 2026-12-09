@@ -7,9 +7,8 @@
 #include "main.h"   // HAL (gerado pelo CubeMX)
 #include <stdint.h>
 
-/* ---------------------------------------------------------------------------
- * Receitas
- * ------------------------------------------------------------------------- */
+
+// Receitas
 #define NUM_RECEITAS     7
 #define NUM_COLUNAS      5
 
@@ -20,36 +19,26 @@
 #define COL_TEMPERATURA 3
 #define COL_VELOCIDADE  4
 
-/* ---------------------------------------------------------------------------
- * Ventilacao (em %)
- * ------------------------------------------------------------------------- */
+// Ventilacao (em %)
 #define VENT_MAX         100
 #define VENT_PASSO       5
 #define VENT_PADRAO      80
 
-/* ---------------------------------------------------------------------------
- * Quantidade (em g)
- * ------------------------------------------------------------------------- */
+// Quantidade (em g) 
 #define QTD_MAX         1500
 #define QTD_PASSO       100
 
-/* ---------------------------------------------------------------------------
- * Temperatura (em C)
- * ------------------------------------------------------------------------- */
-#define TEMP_MIN        20     // PDF pag. 7: temperatura minima e 20 C
+// Temperatura (em C)
+#define TEMP_MIN        20     
 #define TEMP_MAX        220
 #define TEMP_PASSO      5
 
-/* ---------------------------------------------------------------------------
- * Tempo (em s)
- * ------------------------------------------------------------------------- */
+// Tempo (em s)
 #define TEMPO_MIN      0      // PDF: tempo minimo e 0 s
 #define TEMPO_MAX      7200   // 2h em segundos
 #define TEMPO_PASSO    30
 
-/* ---------------------------------------------------------------------------
- * Funcao descongelar
- * ------------------------------------------------------------------------- */
+// Funcao descongelar
 #define TEMP_DESC       50
 #define VENT_DESC       40
 #define ALERTA_DESC     120   // 2 min
@@ -80,9 +69,7 @@
  *  PC14 / PC15  -> cristal de 32 kHz
  * ------------------------------------------------------------------------- */
 
-/* ---------------------------------------------------------------------------
- * Botoes (GPIOB)
- * ------------------------------------------------------------------------- */
+// Botoes (GPIOB)
 // 1 = botao liga ao GND (pull-up interno)
 // 0 = botao liga ao 3,3 V (pull-down interno)
 #define BTN_ACTIVE_LOW  1
@@ -96,9 +83,7 @@
 #define BTN_RECEITA      (1u << 10)   // PB10
 #define BTN_MASK    (BTN_LIGAR | BTN_MAIS_TEMP | BTN_MENOS_TEMP | BTN_MAIS | BTN_MENOS | BTN_RECEITA)
 
-/* ---------------------------------------------------------------------------
- * Tecla LIGAR/DESLIGAR (PDF pag. 5 e 6) - tempos em ms
- * ------------------------------------------------------------------------- */
+// Tecla LIGAR/DESLIGAR - tempos em ms
 #define LIGAR_T_DEBOUNCE  30     // menos que isso e ruido do botao
 #define LIGAR_T_TOQUE     1000   // soltou antes disso = toque (inicia/pausa/retoma)
 #define LIGAR_T_LIGA      2000   // segurar 2 s liga
@@ -110,11 +95,10 @@
 #define LIGAR_SEGURA_2S   2
 #define LIGAR_SEGURA_3S   3
 
-/* ---------------------------------------------------------------------------
- * Sensor de porta (botao da maquete)
- * ------------------------------------------------------------------------- */
+// Sensor de porta (botao da maquete)
 #define PORTA_PORT       GPIOB
 #define PORTA_PIN        GPIO_PIN_11
+
 // Medir com multimetro e ajustar:
 // 1 = botao liga o pino ao GND (usar pull-up)
 // 0 = botao liga o pino ao 3V3 (usar pull-down)
@@ -125,9 +109,7 @@
 #define PORTA_FECHADA_ACIONADO 1
 #define PORTA_T_DEBOUNCE 30    // ms que a leitura tem que ficar estavel
 
-/* ---------------------------------------------------------------------------
- * LEDs
- * ------------------------------------------------------------------------- */
+// LEDs
 #define LED_ALERTA_PORT  GPIOA
 #define LED_ALERTA_PIN   GPIO_PIN_1     // acende em nivel ALTO
 #define LED_LIGADO_PORT  GPIOC
@@ -139,19 +121,15 @@
 // Tempo que a mensagem "Ajuste bloqueado" fica na tela (ms)
 #define AVISO_T_MS       1500
 
-/* ---------------------------------------------------------------------------
- * Sensor de temperatura (potenciometro da maquete) - PA0 / ADC1_IN0
- * 0 V = 20 C | 3,3 V = 220 C (PDF pag. 15)
- * ------------------------------------------------------------------------- */
+// Sensor de temperatura (potenciometro da maquete) - PA0 / ADC1_IN0
+// 0 V = 20 C | 3,3 V = 220 C
 #define POT_ADC_CANAL    ADC_CHANNEL_0
 #define POT_TEMP_MIN     20
 #define POT_TEMP_MAX     220
 #define ADC_MAX          4095           // ADC de 12 bits
 
-/* ---------------------------------------------------------------------------
- * PWM - TIM3, periodo de 8 ms (PDF pag. 12 e 13)
- * 72 MHz / (71 + 1) = 1 MHz -> 8000 contagens = 8 ms
- * ------------------------------------------------------------------------- */
+// PWM - TIM3, periodo de 8 ms
+//  72 MHz / (71 + 1) = 1 MHz -> 8000 contagens = 8 ms
 #define PWM_PRESCALER    71
 #define PWM_PERIODO      7999           // ARR (Counter Period no CubeMX)
 #define PWM_CANAL_FAN    TIM_CHANNEL_1  // PA6 -> motor da maquete
@@ -163,27 +141,20 @@
 #define AQ_GANHO_X10     35             // 3,5 % por grau C
 #define AQ_PASSO_QTD     5              // +5 % do duty a cada 100 g acima da receita
 
-/* ---------------------------------------------------------------------------
- * Pre-aquecimento (PDF pag. 10)
- * ------------------------------------------------------------------------- */
+// Pre-aquecimento
 #define PREAQ_T_MIN_MS   20000          // rampa minima de 20 s
 
-/* ---------------------------------------------------------------------------
- * Perifericos definidos no main.c (CubeMX)
- * ------------------------------------------------------------------------- */
+// Perifericos definidos no main.c (CubeMX)
 extern I2C_HandleTypeDef hi2c1;   // LCD
 extern ADC_HandleTypeDef hadc1;   // potenciometro (habilitar ADC1 IN0 no CubeMX)
 extern TIM_HandleTypeDef htim3;   // PWM fan + aquecedor (habilitar TIM3 CH1/CH2 no CubeMX)
 
-/* ---------------------------------------------------------------------------
- * Dados das receitas (Altera_Quantidade.c)
- * ------------------------------------------------------------------------- */
+//  Dados das receitas (Altera_Quantidade.c)
 extern const uint16_t Dados_da_Receita[NUM_RECEITAS][NUM_COLUNAS];
 extern const char *const Nome_da_Receita[NUM_RECEITAS];
 
-/* ---------------------------------------------------------------------------
- * Prototipos
- * ------------------------------------------------------------------------- */
+// Prototipos
+
 // Botoes_Ajuste_Manual.c
 void     btn_init(void);
 uint8_t  btn_pressed(uint16_t pin);
