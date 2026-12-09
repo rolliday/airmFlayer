@@ -177,12 +177,14 @@ int main(void)
       case EST_DESLIGADO:
         if (entrar) {
           Atuadores_Desligar();
+          LED_Ligado(0);                  // LED de estado "ligado" apaga
           LCD_Clear();
           LCD_Backlight(0);
           entrar = 0;
         }
         if (ev == LIGAR_SEGURA_2S) {      // segurar 2 s liga
           btn_ligar_consumir();
+          LED_Ligado(1);                  // LED de estado "ligado" (PC13) acende
           LCD_Backlight(1);
           Exibir_Tela("   AiRM Flyer", "");
           HAL_Delay(1000);

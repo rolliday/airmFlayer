@@ -43,7 +43,7 @@
 - [x] **Contagem do tempo** com `HAL_GetTick()` ou interrupção de timer (sem `HAL_Delay`), iniciando só após o pré-aquecimento
 - [x] **Tela durante o cozimento**: tempo restante (mm:ss), temperatura atual/alvo e etapa
 - [x] **Fim do ciclo**: desligar tudo e alerta com o LED (PA1)
-- [ ] **LEDs de estado** (ligado, aquecendo, ventilador, alerta)
+- [x] **LEDs de estado**: ligado = PC13 (LED da placa), alerta = PA1; aquecedor visto no osciloscópio (PA7) e ventilador na maquete (PA6)
 - [ ] Bloquear ajustes de tempo/temperatura enquanto houver alimento em preparo
 
 ## Ordem sugerida
