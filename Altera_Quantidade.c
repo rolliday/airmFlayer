@@ -48,7 +48,6 @@ uint16_t Soma_velocidade(uint16_t velocidade, int8_t acrescimo) {
 }
 
 // Funcao de alterar qauntidade, tal qual os botoes do ajuste manual 
-// Ainda nao tenho certeza se ela funciona, pois ela e utilizando a funcao de inicializacao de IA 
 void Exibir_Quantidade_Atual (uint16_t Quantidade) {
     LCD_Clear();
     LCD_SetCursor(0, 0);
@@ -82,7 +81,6 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
             }
         }
         if (btn_click(BTN_MENOS, &estado_menos) == 1){
-            // Nao deixa ficar abaixo da quantidade da receita: o PDF (pag. 18) so define
             // o que fazer ACIMA dela, entao variado nunca fica negativo
             if (Quantidade_Atual >= Quantidade_Fixa + QTD_PASSO){
                 Quantidade_Atual -= QTD_PASSO; 
@@ -96,8 +94,6 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
     return variado; 
 }
 
-// O claude me deu essa funcao pra complementar a que fiz, mas nao fiz nada de incializacao do LCD
-// Ainda nao tenho certeza se ela funciona, pois ela e utilizando a funcao de inicializacao de IA 
 void Exibir_Menu_Receitas(uint8_t pos) {
     uint8_t prox = (pos + 1 < NUM_RECEITAS) ? (pos + 1) : 0;
 
@@ -144,4 +140,3 @@ uint8_t Escolhe_Receita (void) {
     return pos; 
 }
 
-//Falta as funcoes de timer para aplicar a variacao do tempo e do duty cycle do ventilador
