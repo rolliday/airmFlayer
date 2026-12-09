@@ -58,13 +58,27 @@
 /* ---------------------------------------------------------------------------
  * Mapa de pinos - Blue Pill (STM32F103C8T6)
  * ---------------------------------------------------------------------------
- *  PB6  / PB7   -> I2C1 SCL / SDA (LCD com modulo PCF8574) - NAO usar p/ botoes
- *  PA13 / PA14  -> SWDIO / SWCLK (gravacao/debug) - deixar "Serial Wire" no CubeMX
- *  PC13         -> LED da placa (acende com nivel BAIXO)
- *  PB3 / PB4    -> pinos de JTAG por padrao - evitar
+ *  Item                       Pino         CubeMX
+ *  -------------------------  -----------  ---------------------------------
+ *  Botao 1 LIGAR/DESLIGAR     PB5          GPIO_Input (pull-up)
+ *  Botao 2 TEMP+              PB12         GPIO_Input (pull-up)
+ *  Botao 3 TEMP-              PB13         GPIO_Input (pull-up)
+ *  Botao 4 TEMPO+             PB14         GPIO_Input (pull-up)
+ *  Botao 5 TEMPO-             PB15         GPIO_Input (pull-up)
+ *  Botao 6 RECEITAS           PB10         GPIO_Input (pull-up)
+ *  LCD SCL / SDA (PCF8574)    PB6 / PB7    I2C1
+ *  Maquete: potenciometro     PA0          ADC1_IN0
+ *  Maquete: motor (fan)       PA6          TIM3_CH1 (PWM 8 ms)
+ *  Maquete: botao da porta    PB11         GPIO_Input
+ *  Aquecedor (osciloscopio)   PA7          TIM3_CH2 (PWM 8 ms)
+ *  LED de alerta (+330 ohm)   PA1          GPIO_Output (acende em nivel ALTO)
+ *  LED "ligado" (da placa)    PC13         GPIO_Output (acende em nivel BAIXO)
+ *  Maquete: 3V3 / GND         3.3 / GND    -
  *
- *  Botoes (GPIOB, entrada):
- *  PB5  LIGAR | PB12 TEMP+ | PB13 TEMP- | PB14 TEMPO+ | PB15 TEMPO- | PB10 RECEITA
+ *  Reservados / evitar:
+ *  PA13 / PA14  -> SWDIO / SWCLK (gravacao) - deixar "Serial Wire" no CubeMX
+ *  PB3 / PB4 / PA15 -> JTAG | PA11 / PA12 -> USB | PB2 -> BOOT1
+ *  PC14 / PC15  -> cristal de 32 kHz
  * ------------------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------------------
@@ -84,9 +98,47 @@
 #define BTN_MASK    (BTN_LIGAR | BTN_MAIS_TEMP | BTN_MENOS_TEMP | BTN_MAIS | BTN_MENOS | BTN_RECEITA)
 
 /* ---------------------------------------------------------------------------
+ * Sensor de porta (botao da maquete)
+ * ------------------------------------------------------------------------- */
+#define PORTA_PORT       GPIOB
+#define PORTA_PIN        GPIO_PIN_11
+// Medir com multimetro e ajustar:
+// 1 = botao liga o pino ao GND (usar pull-up)
+// 0 = botao liga o pino ao 3V3 (usar pull-down)
+#define PORTA_ACTIVE_LOW 1
+
+/* ---------------------------------------------------------------------------
+ * LEDs
+ * ------------------------------------------------------------------------- */
+#define LED_ALERTA_PORT  GPIOA
+#define LED_ALERTA_PIN   GPIO_PIN_1     // acende em nivel ALTO
+#define LED_LIGADO_PORT  GPIOC
+#define LED_LIGADO_PIN   GPIO_PIN_13    // LED da placa, acende em nivel BAIXO
+
+/* ---------------------------------------------------------------------------
+ * Sensor de temperatura (potenciometro da maquete) - PA0 / ADC1_IN0
+ * 0 V = 20 C | 3,3 V = 220 C (PDF pag. 15)
+ * ------------------------------------------------------------------------- */
+#define POT_ADC_CANAL    ADC_CHANNEL_0
+#define POT_TEMP_MIN     20
+#define POT_TEMP_MAX     220
+#define ADC_MAX          4095           // ADC de 12 bits
+
+/* ---------------------------------------------------------------------------
+ * PWM - TIM3, periodo de 8 ms (PDF pag. 12 e 13)
+ * 72 MHz / (71 + 1) = 1 MHz -> 8000 contagens = 8 ms
+ * ------------------------------------------------------------------------- */
+#define PWM_PRESCALER    71
+#define PWM_PERIODO      7999           // ARR (Counter Period no CubeMX)
+#define PWM_CANAL_FAN    TIM_CHANNEL_1  // PA6 -> motor da maquete
+#define PWM_CANAL_AQUEC  TIM_CHANNEL_2  // PA7 -> osciloscopio
+
+/* ---------------------------------------------------------------------------
  * Perifericos definidos no main.c (CubeMX)
  * ------------------------------------------------------------------------- */
-extern I2C_HandleTypeDef hi2c1;
+extern I2C_HandleTypeDef hi2c1;   // LCD
+extern ADC_HandleTypeDef hadc1;   // potenciometro (habilitar ADC1 IN0 no CubeMX)
+extern TIM_HandleTypeDef htim3;   // PWM fan + aquecedor (habilitar TIM3 CH1/CH2 no CubeMX)
 
 /* ---------------------------------------------------------------------------
  * Dados das receitas (Altera_Quantidade.c)
