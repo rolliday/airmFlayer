@@ -26,7 +26,6 @@ const char *const Nome_da_Receita[NUM_RECEITAS] = {
 
 // Funcoes de mudanca de tempo com a alteracao da quantidade 
 // Retorna en s para ajudar no timer
-// Estou fazendo as funcoes pra ser bonito, mas da pra usar so as o que ta dentro 
 uint32_t Soma_tempo(uint16_t tempo_s, int8_t min_acrescidos) {
     int32_t total = (int32_t)tempo_s + (int32_t)min_acrescidos * 60;
 
@@ -102,7 +101,7 @@ void Exibir_Menu_Receitas(uint8_t pos) {
     LCD_Print(">");
     LCD_Print(Nome_da_Receita[pos]);
 
-    LCD_SetCursor(1, 0);   // (linha, coluna)
+    LCD_SetCursor(1, 0);   
     LCD_Print(" ");
     LCD_Print(Nome_da_Receita[prox]);
 }
