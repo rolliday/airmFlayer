@@ -1,9 +1,9 @@
-//Nao fiz, foi a IA 
+// Inicialização do LCD
 #include <stdint.h>
 #include "airm_flayer.h"   // HAL + extern hi2c1 + prototipos do LCD
 #include "main.h"
 
-/* Endereco I2C do modulo PCF8574 (teste 0x27 ou 0x3F deslocados em 1 bit) */
+// Endereco I2C do modulo PCF8574 (teste 0x27 ou 0x3F deslocados em 1 bit) 
 #define LCD_I2C_ADDR      (0x27 << 1)
 #define LCD_BACKLIGHT     0x08
 #define LCD_ENABLE        0x04
