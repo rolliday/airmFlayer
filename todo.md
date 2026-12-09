@@ -18,12 +18,12 @@
 
 - [x] Peixe: tempo está `150` s, deve ser `180` s (3 min) — já estava 180 s; tabela inteira conferida com a pág. 16
 - [x] `Soma_velocidade`: usar 5% **do valor inicial** por 100 g (`vel + n * vel * 5 / 100`); ex.: carne 900 g → 80 + 3×4 = 92%  — conferido: carne 900 g dá 8 min e 92%
-- [ ] Decidir o comportamento quando a quantidade fica abaixo da padrão (ignorar ou reduzir) e tratar o caso negativo
-- [ ] Quantidade também deve afetar a potência do aquecedor (duty do PWM)
-- [ ] Descongelar: definir `Tempo` (hoje fica o valor do ciclo anterior)
-- [ ] Descongelar: laço de alerta luminoso (LED PA1) a cada 2 min perguntando se continua ou finaliza
-- [ ] Virar na metade: usar `flag_virar` para dar alerta luminoso (LED PA1) na metade do tempo
-- [ ] `Tempo_Manual` e `Temperatura_Manual`: mostrar o valor no LCD
+- [x] Decidir o comportamento quando a quantidade fica abaixo da padrão (ignorar ou reduzir) e tratar o caso negativo — decidido: não deixa baixar da quantidade da receita
+- [x] Quantidade também deve afetar a potência do aquecedor (duty do PWM) — +5% do duty a cada 100 g (mesma regra da ventilação; o PDF não dá o valor)
+- [x] Descongelar: definir `Tempo` (hoje fica o valor do ciclo anterior) — `Tempo = ALERTA_DESC` (intervalo dos alertas); não tem fim, o operador encerra
+- [x] Descongelar: laço de alerta luminoso (LED PA1) a cada 2 min perguntando se continua ou finaliza — LIGAR continua, RECEITAS finaliza
+- [x] Virar na metade: usar `flag_virar` para dar alerta luminoso (LED PA1) na metade do tempo — LED rápido + "Vire o alimento!"; LIGAR ou abrir a porta encerra
+- [x] `Tempo_Manual` e `Temperatura_Manual`: mostrar o valor no LCD — tempo em mm:ss e símbolo de grau do LCD
 - [x] Unificar `TEMPO_MIN` (main = 30, `Botoes_Ajuste_Manual.c` = 0); o PDF pede 0 — ficou 0 em `airm_flayer.h`
 
 ## 3. Parte geral que falta
@@ -51,4 +51,4 @@
 1. ~~Erros de compilação + `.h` comum~~ ✅
 2. ~~Máquina de estados + liga/desliga~~ ✅ (falta testar na placa)
 3. ~~ADC + PWM + timer~~ ✅ (falta testar na placa)
-4. Detalhes da Opção A (virar, descongelar, potência)
+4. ~~Detalhes da Opção A (virar, descongelar, potência)~~ ✅ (falta testar na placa)

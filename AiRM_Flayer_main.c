@@ -111,6 +111,11 @@ int main(void)
   uint8_t  led_aceso = 0;
   uint8_t  aviso = 0;                  // 1 = "Ajuste bloqueado" esta na linha 1 do LCD
   uint32_t t_aviso = 0;                // tick em que o aviso apareceu
+  uint8_t  desc_pergunta = 0;          // 1 = descongelar perguntando se continua (alerta ativo)
+  uint8_t  desc_rec = 1;               // estado anterior do RECEITAS na pergunta
+  uint32_t desc_prox_ms = 0;           // coz_ms em que sai o proximo alerta do descongelar
+  uint8_t  virar_avisado = 0;          // 1 = alerta de virar ja saiu neste programa
+  uint8_t  virar_alerta = 0;           // 1 = alerta de virar ativo agora
   char texto[32];       // 16 colunas + folga (o sprintf nao estoura se um valor vier maior)
   /* USER CODE END 1 */
 
@@ -161,6 +166,7 @@ int main(void)
       estado_antes_pausa = estado;
       estado = EST_PAUSADO;
       entrar = 1;
+      virar_alerta = 0;   // abriu a porta para virar: o alerta de virar ja cumpriu o papel
     }
     // Nas telas que mostram o estado da porta, redesenha quando ela muda
     if ((estado == EST_PRONTO || estado == EST_PAUSADO) && porta != porta_ant) {
@@ -170,8 +176,10 @@ int main(void)
 
     // PDF pag. 7 e 8: ajustes so funcionam sem produto em preparo.
     // Os ajustes so sao lidos no MENU; aqui so avisa que estao bloqueados.
+    // (durante a pergunta do descongelar o RECEITAS e a resposta, e durante o alerta
+    //  de virar a linha 1 esta ocupada, entao nao entra aqui)
     if ((estado == EST_PREAQUEC || estado == EST_COZINHANDO || estado == EST_PAUSADO)
-        && btn_ajuste_click()) {
+        && !desc_pergunta && !virar_alerta && btn_ajuste_click()) {
       LCD_SetCursor(1, 0);
       LCD_Print("Ajuste bloqueado");
       aviso = 1;
@@ -226,6 +234,7 @@ int main(void)
         // Os menus abaixo travam ate confirmar; segurar LIGAR 3 s sai deles (Pedido_Desligar)
         Pedido_Desligar = 0;
         flag_virar = 0;
+        n_incremento = 0;     // manual e descongelar nao tem quantidade (nao herda da receita anterior)
         switch (funcao) {
           case FUNC_MANUAL:
             Tempo = Tempo_Manual();
@@ -274,6 +283,10 @@ int main(void)
           preaq_ms = 0;
           temp_inicial = temp_atual;
           coz_ms = 0;
+          desc_pergunta = 0;
+          desc_prox_ms = (uint32_t)ALERTA_DESC * 1000;   // primeiro alerta do descongelar aos 2 min
+          virar_avisado = 0;
+          virar_alerta = 0;
           // Descongelar nao tem pre-aquecimento (PDF pag. 17)
           estado = (funcao == FUNC_DESCONGELAR) ? EST_COZINHANDO : EST_PREAQUEC;
           entrar = 1;
@@ -307,7 +320,8 @@ int main(void)
 
         // PDF pag. 10: so o aquecedor ligado; o alvo sobe em rampa de 20 s
         PWM_Fan(0);
-        PWM_Aquecedor(Duty_Aquecedor(temp_atual, Alvo_Rampa(temp_inicial, Temperatura, preaq_ms)));
+        PWM_Aquecedor(Duty_Com_Quantidade(
+            Duty_Aquecedor(temp_atual, Alvo_Rampa(temp_inicial, Temperatura, preaq_ms)), n_incremento));
 
         // Terminou: passou a rampa minima E chegou na temperatura desejada
         if (preaq_ms >= PREAQ_T_MIN_MS && temp_atual >= Temperatura) {
@@ -325,7 +339,7 @@ int main(void)
       case EST_COZINHANDO:
         agora = HAL_GetTick();
         if (entrar) {
-          Exibir_Tela("", "");
+          Exibir_Tela("", desc_pergunta ? "LIGAR=s RECEIT=n" : "");
           temp_tela = 0xFFFF;
           seg_tela = 0xFFFFFFFF;
           t_ult = agora;                  // ao retomar da pausa, nao conta o tempo parado
@@ -342,6 +356,40 @@ int main(void)
           break;
         }
 
+        // PDF pag. 17: no descongelar, a cada 2 min pede para o operador avaliar o alimento.
+        // Alerta luminoso (LED PA1 piscando devagar); fan e aquecedor continuam ligados.
+        if (funcao == FUNC_DESCONGELAR && !desc_pergunta && coz_ms >= desc_prox_ms) {
+          desc_pergunta = 1;
+          desc_rec = 1;                   // so conta RECEITAS depois de soltar
+          Exibir_Tela("", "LIGAR=s RECEIT=n");
+          seg_tela = 0xFFFFFFFF;
+          led_aceso = 1;
+          LED_Alerta(1);
+          t_pisca = agora;
+        }
+        if (desc_pergunta) {
+          if (agora - t_pisca >= LED_T_PISCA_DESC) {
+            t_pisca = agora;
+            led_aceso = !led_aceso;
+            LED_Alerta(led_aceso);
+          }
+          if (ev == LIGAR_TOQUE) {        // continuar: proximo alerta daqui a 2 min
+            ev = LIGAR_NADA;              // o toque foi a resposta, nao pausa
+            desc_pergunta = 0;
+            LED_Alerta(0);
+            desc_prox_ms = coz_ms + (uint32_t)ALERTA_DESC * 1000;
+            Exibir_Tela("", "");
+            temp_tela = 0xFFFF;
+            seg_tela = 0xFFFFFFFF;
+          } else if (btn_click(BTN_RECEITA, &desc_rec) == 1) {   // finalizar por decisao do operador
+            desc_pergunta = 0;
+            Atuadores_Desligar();
+            estado = EST_MENU;
+            entrar = 1;
+            break;
+          }
+        }
+
         // Linha 0: tempo restante (ou decorrido no descongelar), mm:ss
         if (funcao == FUNC_DESCONGELAR) {
           mostrar_s = coz_ms / 1000;                         // conta pra cima
@@ -350,12 +398,38 @@ int main(void)
         }
         if (mostrar_s != seg_tela) {
           seg_tela = mostrar_s;
-          sprintf(texto, "%s%3lu:%02lu", (funcao == FUNC_DESCONGELAR) ? "Descongel." : "Cozinhando",
+          sprintf(texto, "%s%3lu:%02lu",
+                  desc_pergunta ? "Continuar?" : (funcao == FUNC_DESCONGELAR) ? "Descongel." : "Cozinhando",
                   (unsigned long)(mostrar_s / 60), (unsigned long)(mostrar_s % 60));
           LCD_SetCursor(0, 0);
           LCD_Print(texto);
         }
-        if (!aviso && temp_atual != temp_tela) {
+        // PDF pag. 16: receitas com "virar na metade" dao alerta luminoso na metade do tempo.
+        // O cozimento continua; o alerta acaba com um toque em LIGAR (ok) ou abrindo a porta.
+        if (flag_virar && !virar_avisado && coz_ms * 2 >= Tempo * 1000) {
+          virar_avisado = 1;
+          virar_alerta = 1;
+          LCD_SetCursor(1, 0);
+          LCD_Print("Vire o alimento!");
+          led_aceso = 1;
+          LED_Alerta(1);
+          t_pisca = agora;
+        }
+        if (virar_alerta) {
+          if (agora - t_pisca >= LED_T_PISCA_VIRAR) {
+            t_pisca = agora;
+            led_aceso = !led_aceso;
+            LED_Alerta(led_aceso);
+          }
+          if (ev == LIGAR_TOQUE) {        // ok do operador: nao pausa
+            ev = LIGAR_NADA;
+            virar_alerta = 0;
+            LED_Alerta(0);
+            temp_tela = 0xFFFF;           // volta a mostrar a temperatura
+          }
+        }
+
+        if (!aviso && !desc_pergunta && !virar_alerta && temp_atual != temp_tela) {
           sprintf(texto, "%3uC  alvo %3uC ", (unsigned)temp_atual, (unsigned)Temperatura);
           LCD_SetCursor(1, 0);
           LCD_Print(texto);
@@ -363,8 +437,8 @@ int main(void)
         }
         // PDF pag. 12 e 13: ventilador e aquecedor por PWM
         PWM_Fan((uint8_t)Vel_ventilador);
-        PWM_Aquecedor(Duty_Aquecedor(temp_atual, Temperatura));
-        // TODO Opcao A: alerta de virar na metade (flag_virar) e alerta a cada 2 min no descongelar
+        // PDF pag. 18: quantidade acima da receita aumenta a potencia (alvo nao muda)
+        PWM_Aquecedor(Duty_Com_Quantidade(Duty_Aquecedor(temp_atual, Temperatura), n_incremento));
         if (ev == LIGAR_TOQUE) {
           estado_antes_pausa = estado;
           estado = EST_PAUSADO;
@@ -409,8 +483,6 @@ int main(void)
         break;
     }
 
-    // Ainda nao usada ate o alerta de virar (evita warning)
-    (void)flag_virar;
   }
   /* USER CODE END 3 */
 }

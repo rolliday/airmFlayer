@@ -40,6 +40,17 @@ uint8_t Duty_Aquecedor(uint16_t atual, uint16_t alvo){
     return (uint8_t)duty;
 }
 
+// Quantidade acima da receita aumenta a potencia do aquecedor (PDF pag. 18).
+// O PDF nao da o valor; usamos a mesma regra da ventilacao:
+// +AQ_PASSO_QTD % do duty calculado a cada 100 g acima (a temperatura alvo nao muda)
+uint8_t Duty_Com_Quantidade(uint8_t duty, int8_t n_incremento){
+    int32_t total = (int32_t)duty + (int32_t)duty * n_incremento * AQ_PASSO_QTD / 100;
+
+    if (total > 100) total = 100;
+    if (total < 0)   total = 0;
+    return (uint8_t)total;
+}
+
 /* ---------------------------------------------------------------------------
  * LEDs - alerta (PA1, acende em nivel ALTO) e ligado (PC13, LED da placa, acende em nivel BAIXO)
  * ------------------------------------------------------------------------- */

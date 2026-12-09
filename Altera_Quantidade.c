@@ -82,7 +82,9 @@ int8_t Altera_Quantidade (uint16_t Quantidade_Fixa){
             }
         }
         if (btn_click(BTN_MENOS, &estado_menos) == 1){
-            if (Quantidade_Atual >= QTD_PASSO + QTD_MIN){
+            // Nao deixa ficar abaixo da quantidade da receita: o PDF (pag. 18) so define
+            // o que fazer ACIMA dela, entao variado nunca fica negativo
+            if (Quantidade_Atual >= Quantidade_Fixa + QTD_PASSO){
                 Quantidade_Atual -= QTD_PASSO; 
                 variado --;
                 atualizar = 1;

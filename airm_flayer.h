@@ -31,7 +31,6 @@
  * Quantidade (em g)
  * ------------------------------------------------------------------------- */
 #define QTD_MAX         1500
-#define QTD_MIN         100
 #define QTD_PASSO       100
 
 /* ---------------------------------------------------------------------------
@@ -133,7 +132,9 @@
 #define LED_ALERTA_PIN   GPIO_PIN_1     // acende em nivel ALTO
 #define LED_LIGADO_PORT  GPIOC
 #define LED_LIGADO_PIN   GPIO_PIN_13    // LED da placa, acende em nivel BAIXO
-#define LED_T_PISCA      250            // ms entre piscadas do alerta
+#define LED_T_PISCA      250            // ms entre piscadas do alerta (fim do ciclo)
+#define LED_T_PISCA_DESC 500            // ms entre piscadas no alerta do descongelar (mais lento)
+#define LED_T_PISCA_VIRAR 100           // ms entre piscadas no alerta de virar (mais rapido)
 
 // Tempo que a mensagem "Ajuste bloqueado" fica na tela (ms)
 #define AVISO_T_MS       1500
@@ -160,6 +161,7 @@
 // Com 30 e 35: 100% quando falta 20 C ou mais, 30% no alvo, 0% quando passa ~9 C
 #define AQ_DUTY_MANTER   30             // % no alvo
 #define AQ_GANHO_X10     35             // 3,5 % por grau C
+#define AQ_PASSO_QTD     5              // +5 % do duty a cada 100 g acima da receita
 
 /* ---------------------------------------------------------------------------
  * Pre-aquecimento (PDF pag. 10)
@@ -215,6 +217,7 @@ void     PWM_Init(void);
 void     PWM_Fan(uint8_t pct);
 void     PWM_Aquecedor(uint8_t pct);
 uint8_t  Duty_Aquecedor(uint16_t atual, uint16_t alvo);
+uint8_t  Duty_Com_Quantidade(uint8_t duty, int8_t n_incremento);
 uint16_t Alvo_Rampa(uint16_t t0, uint16_t tf, uint32_t ms);
 void     LED_Init(void);
 void     LED_Alerta(uint8_t ligar);

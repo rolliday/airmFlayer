@@ -174,17 +174,19 @@ void Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo ) {
     LCD_SetCursor(0, 0);
     char texto[17];   // 16 colunas + '\0'
 
-    if ( Tipo == 0){ 
-        Quantidade = Quantidade / 60; //tem que ver se o tempo for quebrado 
-        LCD_Print("Tempo (min):");
+    if ( Tipo == 0){
+        // Mostra mm:ss, porque o passo e de 30 s (so minutos mostraria 0:30 como "0")
+        LCD_Print("Tempo (mm:ss):");
 
-        sprintf(texto, " %u", (unsigned)Quantidade);
-    
+        sprintf(texto, " %u:%02u", (unsigned)(Quantidade / 60), (unsigned)(Quantidade % 60));
+
         LCD_SetCursor(1, 0);   // (linha, coluna)
         LCD_Print(texto);
-        
-    }else if (Tipo ==1){  
-        LCD_Print("Temperatura (°C):");
+
+    }else if (Tipo ==1){
+        // 0xDF e o simbolo de grau na tabela de caracteres do LCD (HD44780);
+        // o "°" do arquivo-fonte vira 2 bytes errados. Texto com 15 colunas (cabe em 16)
+        LCD_Print("Temperatura \xDF" "C:");
 
         sprintf(texto, " %u", (unsigned)Quantidade);
     
