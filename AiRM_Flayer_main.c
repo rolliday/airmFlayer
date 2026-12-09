@@ -77,7 +77,6 @@ static void Exibir_Tela(const char *linha0, const char *linha1){
   LCD_SetCursor(1, 0);
   LCD_Print(linha1);
 }
-
 /* USER CODE END 0 */
 
 int main(void)
@@ -193,7 +192,6 @@ int main(void)
     }
 
     switch (estado) {
-
       case EST_DESLIGADO:
         if (entrar) {
           Atuadores_Desligar();
@@ -306,13 +304,13 @@ int main(void)
         preaq_ms += agora - t_ult;        // soma so o tempo que passou neste estado
         t_ult = agora;
 
-        if (preaq_ms / 1000 != seg_tela) {   // linha 0: segundos de pre-aquecimento
+        if (preaq_ms / 1000 != seg_tela) {   // segundos de pre-aquecimento
           seg_tela = preaq_ms / 1000;
           sprintf(texto, "Pre-aquec. %3lus", (unsigned long)seg_tela);
           LCD_SetCursor(0, 0);
           LCD_Print(texto);
         }
-        if (!aviso && temp_atual != temp_tela) {    // linha 1: temperatura atual e alvo final
+        if (!aviso && temp_atual != temp_tela) {    // temperatura atual e alvo final
           sprintf(texto, "%3uC  alvo %3uC ", (unsigned)temp_atual, (unsigned)Temperatura);
           LCD_SetCursor(1, 0);
           LCD_Print(texto);
@@ -329,7 +327,7 @@ int main(void)
           entrar = 1;
           break;
         }
-        if (ev == LIGAR_TOQUE) {          // PDF pag. 6: toque pausa
+        if (ev == LIGAR_TOQUE) {          //toque pausa
           estado_antes_pausa = estado;
           estado = EST_PAUSADO;
           entrar = 1;
@@ -345,7 +343,7 @@ int main(void)
           t_ult = agora;                  // ao retomar da pausa, nao conta o tempo parado
           entrar = 0;
         }
-        // PDF pag. 11: o tempo efetivo so conta depois do pre-aquecimento
+        // o tempo efetivo so conta depois do pre-aquecimento
         coz_ms += agora - t_ult;
         t_ult = agora;
 
@@ -434,9 +432,9 @@ int main(void)
           LCD_Print(texto);
           temp_tela = temp_atual;
         }
-        // PDF pag. 12 e 13: ventilador e aquecedor por PWM
+        // ventilador e aquecedor por PWM
         PWM_Fan((uint8_t)Vel_ventilador);
-        // PDF pag. 18: quantidade acima da receita aumenta a potencia (alvo nao muda)
+        // quantidade acima da receita aumenta a potencia (alvo nao muda)
         PWM_Aquecedor(Duty_Com_Quantidade(Duty_Aquecedor(temp_atual, Temperatura), n_incremento));
         if (ev == LIGAR_TOQUE) {
           estado_antes_pausa = estado;
@@ -447,7 +445,7 @@ int main(void)
 
       case EST_PAUSADO:
         if (entrar) {
-          Atuadores_Desligar();           // PDF pag. 6: pausa desliga ventilador e aquecedor
+          Atuadores_Desligar();           // pausa desliga ventilador e aquecedor
           if (porta) Exibir_Tela("Pausado", "LIGAR p/ retomar");
           else       Exibir_Tela("Porta aberta!", "Feche a porta");
           entrar = 0;
