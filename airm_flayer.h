@@ -44,30 +44,29 @@
 #define ALERTA_DESC     120   // 2 min
 
 /* ---------------------------------------------------------------------------
- * Mapa de pinos - Blue Pill (STM32F103C8T6)
- * ---------------------------------------------------------------------------
- *  Item                       Pino         CubeMX
- *  -------------------------  -----------  ---------------------------------
- *  Botao 1 LIGAR/DESLIGAR     PB5          GPIO_Input (pull-up)
- *  Botao 2 TEMP+              PB12         GPIO_Input (pull-up)
- *  Botao 3 TEMP-              PB13         GPIO_Input (pull-up)
- *  Botao 4 TEMPO+             PB14         GPIO_Input (pull-up)
- *  Botao 5 TEMPO-             PB15         GPIO_Input (pull-up)
- *  Botao 6 RECEITAS           PB10         GPIO_Input (pull-up)
- *  LCD SCL / SDA (PCF8574)    PB6 / PB7    I2C1
- *  Maquete: potenciometro     PA0          ADC1_IN0
- *  Maquete: motor (fan)       PA6          TIM3_CH1 (PWM 8 ms)
- *  Maquete: botao da porta    PB11         GPIO_Input
- *  Aquecedor (osciloscopio)   PA7          TIM3_CH2 (PWM 8 ms)
- *  LED de alerta (+330 ohm)   PA1          GPIO_Output (acende em nivel ALTO)
- *  LED "ligado" (da placa)    PC13         GPIO_Output (acende em nivel BAIXO)
- *  Maquete: 3V3 / GND         3.3 / GND    -
- *
- *  Reservados / evitar:
- *  PA13 / PA14  -> SWDIO / SWCLK (gravacao) - deixar "Serial Wire" no CubeMX
- *  PB3 / PB4 / PA15 -> JTAG | PA11 / PA12 -> USB | PB2 -> BOOT1
- *  PC14 / PC15  -> cristal de 32 kHz
- * ------------------------------------------------------------------------- */
+   Mapa de pinos - Blue Pill (STM32F103C8T6)
+   Item                       Pino         CubeMX
+   -------------------------  -----------  ---------------------------------
+   Botao 1 LIGAR/DESLIGAR     PB5          GPIO_Input (pull-up)
+   Botao 2 TEMP+              PB12         GPIO_Input (pull-up)
+   Botao 3 TEMP-              PB13         GPIO_Input (pull-up)
+   Botao 4 TEMPO+             PB14         GPIO_Input (pull-up)
+   Botao 5 TEMPO-             PB15         GPIO_Input (pull-up)
+   Botao 6 RECEITAS           PB10         GPIO_Input (pull-up)
+   LCD SCL / SDA (PCF8574)    PB6 / PB7    I2C1
+   Maquete: potenciometro     PA0          ADC1_IN0
+   Maquete: motor (fan)       PA6          TIM3_CH1 (PWM 8 ms)
+   Maquete: botao da porta    PB11         GPIO_Input
+   Aquecedor (osciloscopio)   PA7          TIM3_CH2 (PWM 8 ms)
+   LED de alerta (+330 ohm)   PA1          GPIO_Output (acende em nivel ALTO)
+   LED "ligado" (da placa)    PC13         GPIO_Output (acende em nivel BAIXO)
+   Maquete: 3V3 / GND         3.3 / GND    -
+ 
+   Reservados / evitar:
+   PA13 / PA14  -> SWDIO / SWCLK (gravacao) - deixar "Serial Wire" no CubeMX
+   PB3 / PB4 / PA15 -> JTAG | PA11 / PA12 -> USB | PB2 -> BOOT1
+   PC14 / PC15  -> cristal de 32 kHz
+  ------------------------------------------------------------------------- */
 
 // Botoes (GPIOB)
 // 1 = botao liga ao GND (pull-up interno)
