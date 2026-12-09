@@ -101,10 +101,12 @@ int main(void)
   uint32_t t_leitura = 0;              // tick da ultima leitura do ADC
   uint16_t temp_inicial = 0;           // temperatura ao iniciar o pre-aquecimento (inicio da rampa)
   uint32_t preaq_ms = 0;               // tempo de pre-aquecimento ja passado (nao conta pausa)
+  uint32_t coz_ms = 0;                 // tempo de cozimento ja passado (nao conta pausa)
+  uint32_t mostrar_s;                  // segundos mostrados no LCD (restante ou decorrido)
   uint32_t t_ult = 0;                  // tick da volta anterior do loop (para somar tempo)
   uint32_t seg_tela = 0;               // segundos ja escritos no LCD
   uint32_t agora;
-  char texto[17];       // 16 colunas + '\0'
+  char texto[32];       // 16 colunas + folga (o sprintf nao estoura se um valor vier maior)
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -248,7 +250,7 @@ int main(void)
           // senao reiniciariam toda vez que retomar da pausa
           preaq_ms = 0;
           temp_inicial = temp_atual;
-          // TODO contagem do tempo: zerar o contador do cozimento aqui tambem
+          coz_ms = 0;
           // Descongelar nao tem pre-aquecimento (PDF pag. 17)
           estado = (funcao == FUNC_DESCONGELAR) ? EST_COZINHANDO : EST_PREAQUEC;
           entrar = 1;
@@ -298,10 +300,37 @@ int main(void)
         break;
 
       case EST_COZINHANDO:
+        agora = HAL_GetTick();
         if (entrar) {
-          Exibir_Tela("Cozinhando", "");
+          Exibir_Tela("", "");
           temp_tela = 0xFFFF;
+          seg_tela = 0xFFFFFFFF;
+          t_ult = agora;                  // ao retomar da pausa, nao conta o tempo parado
           entrar = 0;
+        }
+        // PDF pag. 11: o tempo efetivo so conta depois do pre-aquecimento
+        coz_ms += agora - t_ult;
+        t_ult = agora;
+
+        // Tempo acabou -> fim (descongelar nao tem fim: o operador decide quando parar)
+        if (funcao != FUNC_DESCONGELAR && coz_ms >= Tempo * 1000) {
+          estado = EST_FIM;
+          entrar = 1;
+          break;
+        }
+
+        // Linha 0: tempo restante (ou decorrido no descongelar), mm:ss
+        if (funcao == FUNC_DESCONGELAR) {
+          mostrar_s = coz_ms / 1000;                         // conta pra cima
+        } else {
+          mostrar_s = (Tempo * 1000 - coz_ms + 999) / 1000;  // conta pra baixo, arredonda pra cima
+        }
+        if (mostrar_s != seg_tela) {
+          seg_tela = mostrar_s;
+          sprintf(texto, "%s%3lu:%02lu", (funcao == FUNC_DESCONGELAR) ? "Descongel." : "Cozinhando",
+                  (unsigned long)(mostrar_s / 60), (unsigned long)(mostrar_s % 60));
+          LCD_SetCursor(0, 0);
+          LCD_Print(texto);
         }
         if (temp_atual != temp_tela) {
           sprintf(texto, "%3uC  alvo %3uC", (unsigned)temp_atual, (unsigned)Temperatura);
@@ -312,7 +341,7 @@ int main(void)
         // PDF pag. 12 e 13: ventilador e aquecedor por PWM
         PWM_Fan((uint8_t)Vel_ventilador);
         PWM_Aquecedor(Duty_Aquecedor(temp_atual, Temperatura));
-        // TODO contagem do tempo: quando Tempo acabar -> estado = EST_FIM
+        // TODO Opcao A: alerta de virar na metade (flag_virar) e alerta a cada 2 min no descongelar
         if (ev == LIGAR_TOQUE) {
           estado_antes_pausa = estado;
           estado = EST_PAUSADO;
