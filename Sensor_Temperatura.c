@@ -1,8 +1,8 @@
-// Sensor de temperatura simulado pelo potenciometro da maquete (PDF pag. 15)
+// Sensor de temperatura simulado pelo potenciometro da maquete 
 // PA0 / ADC1_IN0:  0 V = 20 C  |  3,3 V = 220 C
 
 #include <stdint.h>
-#include "airm_flayer.h"   // HAL, extern hadc1, POT_TEMP_MIN/MAX, ADC_MAX
+#include "airm_flayer.h"   
 
 #define ADC_AMOSTRAS  16   // media de varias leituras para o valor nao ficar pulando
 
