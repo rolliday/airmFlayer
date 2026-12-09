@@ -102,7 +102,55 @@ uint8_t Verifica_Desligar(void){
     return Pedido_Desligar;
 }
 
-// Pretendo fazer as funcoes que acrescem ou descrescem temp e tempo 
+/* ---------------------------------------------------------------------------
+ * Sensor de porta (botao da maquete, PB11) - PDF pag. 9
+ * ------------------------------------------------------------------------- */
+void porta_init(void){
+    GPIO_InitTypeDef g = {0};
+
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+
+    g.Pin  = PORTA_PIN;
+    g.Mode = GPIO_MODE_INPUT;
+    #if PORTA_ACTIVE_LOW
+        g.Pull = GPIO_PULLUP;
+    #else
+        g.Pull = GPIO_PULLDOWN;
+    #endif
+    HAL_GPIO_Init(PORTA_PORT, &g);
+}
+
+// Debounce sem travar: so muda o resultado depois de PORTA_T_DEBOUNCE ms estavel.
+// Comeca como "aberta" por seguranca.
+static uint8_t  porta_estavel = 0;
+static uint8_t  porta_lida = 0;
+static uint32_t porta_t = 0;
+
+uint8_t porta_fechada(void){
+    uint32_t agora = HAL_GetTick();
+    uint8_t acionado, fechada;
+
+    #if PORTA_ACTIVE_LOW
+        acionado = (HAL_GPIO_ReadPin(PORTA_PORT, PORTA_PIN) == GPIO_PIN_RESET);
+    #else
+        acionado = (HAL_GPIO_ReadPin(PORTA_PORT, PORTA_PIN) == GPIO_PIN_SET);
+    #endif
+    #if PORTA_FECHADA_ACIONADO
+        fechada = acionado;
+    #else
+        fechada = !acionado;
+    #endif
+
+    if (fechada != porta_lida) {       // mudou: recomeca a contar
+        porta_lida = fechada;
+        porta_t = agora;
+    } else if (agora - porta_t >= PORTA_T_DEBOUNCE) {
+        porta_estavel = fechada;
+    }
+    return porta_estavel;
+}
+
+// Pretendo fazer as funcoes que acrescem ou descrescem temp e tempo
 // Tem que desenvolver o botao de "ok", se vai ser o ligar ou se vai ser o receitas
 // Botei o receita por comodismo de nao ter que cuidar tempo apertado 
 

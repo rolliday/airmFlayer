@@ -88,6 +88,7 @@ int main(void)
   Estado estado_antes_pausa = EST_DESLIGADO; // para onde voltar ao retomar
   uint8_t entrar = 1;   // 1 = acabou de entrar no estado (desenhar tela uma vez)
   uint8_t ev;           // evento da tecla LIGAR nesta volta do loop
+  uint8_t porta = 0, porta_ant = 0; // 1 = porta fechada
   char texto[17];       // 16 colunas + '\0'
   /* USER CODE END 1 */
 
@@ -108,6 +109,7 @@ int main(void)
   MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
   btn_init();
+  porta_init();
   LCD_Init();
   /* USER CODE END 2 */
 
@@ -125,6 +127,19 @@ int main(void)
       estado = EST_DESLIGADO;
       entrar = 1;
     }
+
+    // PDF pag. 9: nenhuma etapa roda com a porta aberta -> abrir a porta pausa
+    porta = porta_fechada();
+    if ((estado == EST_PREAQUEC || estado == EST_COZINHANDO) && !porta) {
+      estado_antes_pausa = estado;
+      estado = EST_PAUSADO;
+      entrar = 1;
+    }
+    // Nas telas que mostram o estado da porta, redesenha quando ela muda
+    if ((estado == EST_PRONTO || estado == EST_PAUSADO) && porta != porta_ant) {
+      entrar = 1;
+    }
+    porta_ant = porta;
 
     switch (estado) {
 
@@ -200,10 +215,10 @@ int main(void)
             sprintf(texto, "%uC  %02lu:%02lu", (unsigned)Temperatura,
                     (unsigned long)(Tempo / 60), (unsigned long)(Tempo % 60));
           }
-          Exibir_Tela(texto, "LIGAR p/ iniciar");
+          Exibir_Tela(texto, porta ? "LIGAR p/ iniciar" : "Feche a porta!");
           entrar = 0;
         }
-        if (ev == LIGAR_TOQUE) {          // PDF pag. 6: toque em LIGAR inicia o programa
+        if (ev == LIGAR_TOQUE && porta) { // PDF pag. 6: toque em LIGAR inicia o programa
           // TODO etapa 3: zerar o contador de tempo aqui (e nao no "entrar" dos estados,
           // senao o tempo reinicia toda vez que retomar da pausa)
           // Descongelar nao tem pre-aquecimento (PDF pag. 17)
@@ -244,10 +259,11 @@ int main(void)
       case EST_PAUSADO:
         if (entrar) {
           Atuadores_Desligar();           // PDF pag. 6: pausa desliga ventilador e aquecedor
-          Exibir_Tela("Pausado", "LIGAR p/ retomar");
+          if (porta) Exibir_Tela("Pausado", "LIGAR p/ retomar");
+          else       Exibir_Tela("Porta aberta!", "Feche a porta");
           entrar = 0;
         }
-        if (ev == LIGAR_TOQUE) {          // retoma de onde parou
+        if (ev == LIGAR_TOQUE && porta) { // retoma de onde parou (so com a porta fechada)
           estado = estado_antes_pausa;
           entrar = 1;
         }

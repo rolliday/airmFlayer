@@ -120,6 +120,11 @@
 // 1 = botao liga o pino ao GND (usar pull-up)
 // 0 = botao liga o pino ao 3V3 (usar pull-down)
 #define PORTA_ACTIVE_LOW 1
+// Testar na maquete e ajustar:
+// 1 = botao acionado significa porta FECHADA
+// 0 = botao acionado significa porta ABERTA
+#define PORTA_FECHADA_ACIONADO 1
+#define PORTA_T_DEBOUNCE 30    // ms que a leitura tem que ficar estavel
 
 /* ---------------------------------------------------------------------------
  * LEDs
@@ -171,6 +176,8 @@ uint8_t  btn_ligar_evento(void);
 void     btn_ligar_consumir(void);
 uint8_t  Verifica_Desligar(void);
 extern uint8_t Pedido_Desligar;   // 1 = usuario segurou LIGAR 3 s dentro de um menu
+void     porta_init(void);
+uint8_t  porta_fechada(void);     // 1 = porta fechada (ja com debounce)
 void     Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo); 
 uint16_t Tempo_Manual(void);
 uint16_t Temperatura_Manual(void);
