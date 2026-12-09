@@ -4,7 +4,6 @@
 #include <stdio.h>    // sprintf
 #include "airm_flayer.h"   // HAL, defines dos botoes e limites de tempo/temperatura
 
-// Assumo que nao sei o que ta acontecendo, pois essa STM32CubeIDE e uma desgraca 
 void btn_init(void){
     GPIO_InitTypeDef g = {0};
 
@@ -40,11 +39,8 @@ uint8_t btn_click(uint16_t pin, uint8_t *ant){
     return clique;
 }
 
-/* ---------------------------------------------------------------------------
- * Tecla LIGAR/DESLIGAR
- * Diferencia toque, segurar 2 s e segurar 3 s usando HAL_GetTick().
- * Nao trava o programa: tem que ser chamada a cada volta do loop.
- * ------------------------------------------------------------------------- */
+//Tecla Ligar/Desligar
+// Diferencia toque, segurar 2 s e segurar 3 s usando HAL_GetTick()
 static uint8_t  ligar_preso = 0;       // botao esta apertado agora?
 static uint8_t  ligar_consumido = 0;   // evento ja foi usado: ignora ate soltar
 static uint8_t  ligar_avisou_2s = 0;
@@ -85,7 +81,6 @@ uint8_t btn_ligar_evento(void){
 }
 
 // Chamar depois de agir num evento de segurar, para o mesmo aperto nao gerar outro
-// (ex.: ligou com 2 s e o dedo continua ate 3 s -> nao pode desligar)
 void btn_ligar_consumir(void){
     ligar_consumido = 1;
 }
@@ -103,7 +98,7 @@ uint8_t Verifica_Desligar(void){
 }
 
 // Devolve 1 se algum botao de ajuste (TEMP+-, TEMPO+-, RECEITAS) foi clicado.
-// Usada durante o preparo so para avisar que os ajustes estao bloqueados (PDF pag. 7 e 8).
+// Usada durante o preparo so para avisar que os ajustes estao bloqueados 
 uint8_t btn_ajuste_click(void){
     static uint8_t ant[5] = {1, 1, 1, 1, 1};   // 1 = so conta clique depois de soltar
     uint8_t clique = 0;
@@ -116,9 +111,7 @@ uint8_t btn_ajuste_click(void){
     return clique;
 }
 
-/* ---------------------------------------------------------------------------
- * Sensor de porta (botao da maquete, PB11) - PDF pag. 9
- * ------------------------------------------------------------------------- */
+// Sensor da porta 
 void porta_init(void){
     GPIO_InitTypeDef g = {0};
 
@@ -163,10 +156,6 @@ uint8_t porta_fechada(void){
     }
     return porta_estavel;
 }
-
-// Pretendo fazer as funcoes que acrescem ou descrescem temp e tempo
-// Tem que desenvolver o botao de "ok", se vai ser o ligar ou se vai ser o receitas
-// Botei o receita por comodismo de nao ter que cuidar tempo apertado 
 
 // Fiz uma só pras duas pq ela tem o msm formato, usei como base a que foi mexida anterirmente 
 void Exibir_Ajuste_Manual (uint16_t Quantidade, uint8_t Tipo ) {
