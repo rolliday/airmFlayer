@@ -41,6 +41,8 @@ typedef enum {
 /* Private variables ---------------------------------------------------------*/
 // Gerado pelo CubeMX ao habilitar o I2C1 (usado pelo LCD.c)
 I2C_HandleTypeDef hi2c1;
+// Gerado pelo CubeMX ao habilitar o ADC1 IN0 (usado pelo Sensor_Temperatura.c)
+ADC_HandleTypeDef hadc1;
 
 /* USER CODE BEGIN PV */
 /* Suas variaveis globais (ex.: lista de receitas, estado atual) */
@@ -50,6 +52,7 @@ I2C_HandleTypeDef hi2c1;
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_I2C1_Init(void);   // Gerado pelo CubeMX ao habilitar o I2C1
+static void MX_ADC1_Init(void);   // Gerado pelo CubeMX ao habilitar o ADC1
 /* USER CODE BEGIN PFP */
 static void Atuadores_Desligar(void);
 static void Exibir_Tela(const char *linha0, const char *linha1);
@@ -89,6 +92,9 @@ int main(void)
   uint8_t entrar = 1;   // 1 = acabou de entrar no estado (desenhar tela uma vez)
   uint8_t ev;           // evento da tecla LIGAR nesta volta do loop
   uint8_t porta = 0, porta_ant = 0; // 1 = porta fechada
+  uint16_t temp_atual = POT_TEMP_MIN;  // temperatura lida do potenciometro (C)
+  uint16_t temp_tela = 0;              // ultimo valor escrito no LCD
+  uint32_t t_leitura = 0;              // tick da ultima leitura do ADC
   char texto[17];       // 16 colunas + '\0'
   /* USER CODE END 1 */
 
@@ -107,7 +113,9 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_I2C1_Init();
+  MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
+  HAL_ADCEx_Calibration_Start(&hadc1);   // calibra o ADC uma vez ao ligar (STM32F1)
   btn_init();
   porta_init();
   LCD_Init();
@@ -140,6 +148,12 @@ int main(void)
       entrar = 1;
     }
     porta_ant = porta;
+
+    // Le a temperatura (potenciometro) a cada 100 ms
+    if (HAL_GetTick() - t_leitura >= 100) {
+      t_leitura = HAL_GetTick();
+      temp_atual = Le_Temperatura();
+    }
 
     switch (estado) {
 
@@ -229,9 +243,15 @@ int main(void)
 
       case EST_PREAQUEC:
         if (entrar) {
-          sprintf(texto, "Alvo: %uC", (unsigned)Temperatura);
-          Exibir_Tela("Pre-aquecendo", texto);
+          Exibir_Tela("Pre-aquecendo", "");
+          temp_tela = 0xFFFF;             // forca escrever a temperatura
           entrar = 0;
+        }
+        if (temp_atual != temp_tela) {    // so reescreve a linha 1 quando muda
+          sprintf(texto, "%3uC  alvo %3uC", (unsigned)temp_atual, (unsigned)Temperatura);
+          LCD_SetCursor(1, 0);
+          LCD_Print(texto);
+          temp_tela = temp_atual;
         }
         // TODO etapa 3: ligar so o aquecedor (PWM) e ler o ADC;
         //               ao chegar na temperatura -> estado = EST_COZINHANDO
@@ -245,7 +265,14 @@ int main(void)
       case EST_COZINHANDO:
         if (entrar) {
           Exibir_Tela("Cozinhando", "");
+          temp_tela = 0xFFFF;
           entrar = 0;
+        }
+        if (temp_atual != temp_tela) {
+          sprintf(texto, "%3uC  alvo %3uC", (unsigned)temp_atual, (unsigned)Temperatura);
+          LCD_SetCursor(1, 0);
+          LCD_Print(texto);
+          temp_tela = temp_atual;
         }
         // TODO etapa 3: fan com Vel_ventilador, aquecedor por PWM, contar Tempo;
         //               quando acabar -> estado = EST_FIM

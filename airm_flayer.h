@@ -190,6 +190,11 @@ int8_t   Altera_Quantidade(uint16_t Quantidade_Fixa);
 void     Exibir_Menu_Receitas(uint8_t pos);
 uint8_t  Escolhe_Receita(void);
 
+// Sensor_Temperatura.c
+uint16_t ADC_Ler_Pot(void);
+uint16_t ADC_Para_Temperatura(uint16_t adc);
+uint16_t Le_Temperatura(void);
+
 // LCD.c
 void LCD_Init(void);
 void LCD_Clear(void);

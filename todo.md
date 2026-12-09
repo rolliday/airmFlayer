@@ -35,7 +35,7 @@
   - [x] Toque durante o cozimento pausa (desliga ventilador e aquecedor); novo toque retoma
   - [x] Cancelar programa em andamento
 - [x] **Sensor de porta** (entrada GPIO): nenhuma etapa roda com a porta aberta; abrir a porta pausa o ciclo
-- [ ] **ADC do potenciômetro**: `T = 20 + adc * 200 / 4095` (0 V = 20 °C, 3,3 V = 220 °C)
+- [x] **ADC do potenciômetro**: `T = 20 + adc * 200 / 4095` (0 V = 20 °C, 3,3 V = 220 °C)
 - [ ] **PWM de 8 ms (125 Hz)** via timer
   - [ ] Ventilador: duty = velocidade da receita (80% no manual)
   - [ ] Aquecedor: duty controlado pelo programa (ex.: 100% abaixo do alvo, menor perto dele)
