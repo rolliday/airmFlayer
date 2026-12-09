@@ -88,35 +88,35 @@ int main(void)
   uint8_t estado_mais = 1, estado_menos = 1, estado_rec = 1; // botoes do menu inicial
   uint8_t funcao = FUNC_NENHUMA;
   uint8_t Pos_Receita = 0, flag_virar = 0;
-  int8_t n_incremento = 0; // pode ser negativo se a quantidade diminuir
+  int8_t n_incremento = 0;                   // pode ser negativo se a quantidade diminuir
   uint16_t Vel_ventilador = 0, Temperatura = 0;
   uint32_t Tempo = 0;
 
   Estado estado = EST_DESLIGADO;
   Estado estado_antes_pausa = EST_DESLIGADO; // para onde voltar ao retomar
-  uint8_t entrar = 1;   // 1 = acabou de entrar no estado (desenhar tela uma vez)
-  uint8_t ev;           // evento da tecla LIGAR nesta volta do loop
-  uint8_t porta = 0, porta_ant = 0; // 1 = porta fechada
-  uint16_t temp_atual = POT_TEMP_MIN;  // temperatura lida do potenciometro (C)
-  uint16_t temp_tela = 0;              // ultimo valor escrito no LCD
-  uint32_t t_leitura = 0;              // tick da ultima leitura do ADC
-  uint16_t temp_inicial = 0;           // temperatura ao iniciar o pre-aquecimento (inicio da rampa)
-  uint32_t preaq_ms = 0;               // tempo de pre-aquecimento ja passado (nao conta pausa)
-  uint32_t coz_ms = 0;                 // tempo de cozimento ja passado (nao conta pausa)
-  uint32_t mostrar_s;                  // segundos mostrados no LCD (restante ou decorrido)
-  uint32_t t_ult = 0;                  // tick da volta anterior do loop (para somar tempo)
-  uint32_t seg_tela = 0;               // segundos ja escritos no LCD
+  uint8_t entrar = 1;                        // 1 = acabou de entrar no estado (desenhar tela uma vez)
+  uint8_t ev;                                // evento da tecla LIGAR nesta volta do loop
+  uint8_t porta = 0, porta_ant = 0;          // 1 = porta fechada
+  uint16_t temp_atual = POT_TEMP_MIN;        // temperatura lida do potenciometro (C)
+  uint16_t temp_tela = 0;                    // ultimo valor escrito no LCD
+  uint32_t t_leitura = 0;                    // tick da ultima leitura do ADC
+  uint16_t temp_inicial = 0;                 // temperatura ao iniciar o pre-aquecimento (inicio da rampa)
+  uint32_t preaq_ms = 0;                     // tempo de pre-aquecimento ja passado (nao conta pausa)
+  uint32_t coz_ms = 0;                       // tempo de cozimento ja passado (nao conta pausa)
+  uint32_t mostrar_s;                        // segundos mostrados no LCD (restante ou decorrido)
+  uint32_t t_ult = 0;                        // tick da volta anterior do loop (para somar tempo)
+  uint32_t seg_tela = 0;                     // segundos ja escritos no LCD
   uint32_t agora;
-  uint32_t t_pisca = 0;                // tick da ultima troca do LED de alerta
+  uint32_t t_pisca = 0;                      // tick da ultima troca do LED de alerta
   uint8_t  led_aceso = 0;
-  uint8_t  aviso = 0;                  // 1 = "Ajuste bloqueado" esta na linha 1 do LCD
-  uint32_t t_aviso = 0;                // tick em que o aviso apareceu
-  uint8_t  desc_pergunta = 0;          // 1 = descongelar perguntando se continua (alerta ativo)
-  uint8_t  desc_rec = 1;               // estado anterior do RECEITAS na pergunta
-  uint32_t desc_prox_ms = 0;           // coz_ms em que sai o proximo alerta do descongelar
-  uint8_t  virar_avisado = 0;          // 1 = alerta de virar ja saiu neste programa
-  uint8_t  virar_alerta = 0;           // 1 = alerta de virar ativo agora
-  char texto[32];       // 16 colunas + folga (o sprintf nao estoura se um valor vier maior)
+  uint8_t  aviso = 0;                        // 1 = "Ajuste bloqueado" esta na linha 1 do LCD
+  uint32_t t_aviso = 0;                      // tick em que o aviso apareceu
+  uint8_t  desc_pergunta = 0;                // 1 = descongelar perguntando se continua (alerta ativo)
+  uint8_t  desc_rec = 1;                     // estado anterior do RECEITAS na pergunta
+  uint32_t desc_prox_ms = 0;                 // coz_ms em que sai o proximo alerta do descongelar
+  uint8_t  virar_avisado = 0;                // 1 = alerta de virar ja saiu neste programa
+  uint8_t  virar_alerta = 0;                 // 1 = alerta de virar ativo agora
+  char texto[32];                            // 16 colunas + folga (o sprintf nao estoura se um valor vier maior)
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -160,7 +160,6 @@ int main(void)
       entrar = 1;
     }
 
-    // PDF pag. 9: nenhuma etapa roda com a porta aberta -> abrir a porta pausa
     porta = porta_fechada();
     if ((estado == EST_PREAQUEC || estado == EST_COZINHANDO) && !porta) {
       estado_antes_pausa = estado;
@@ -174,7 +173,6 @@ int main(void)
     }
     porta_ant = porta;
 
-    // PDF pag. 7 e 8: ajustes so funcionam sem produto em preparo.
     // Os ajustes so sao lidos no MENU; aqui so avisa que estao bloqueados.
     // (durante a pergunta do descongelar o RECEITAS e a resposta, e durante o alerta
     //  de virar a linha 1 esta ocupada, entao nao entra aqui)
@@ -229,7 +227,8 @@ int main(void)
         if (btn_click(BTN_MAIS, &estado_mais) == 1)    funcao = FUNC_MANUAL;
         if (btn_click(BTN_MENOS, &estado_menos) == 1)  funcao = FUNC_DESCONGELAR;
         if (btn_click(BTN_RECEITA, &estado_rec) == 1)  funcao = FUNC_RECEITA;
-        if (funcao == FUNC_NENHUMA) break;
+        if (funcao == FUNC_NENHUMA) 
+          break;
 
         // Os menus abaixo travam ate confirmar; segurar LIGAR 3 s sai deles (Pedido_Desligar)
         Pedido_Desligar = 0;
@@ -238,8 +237,9 @@ int main(void)
         switch (funcao) {
           case FUNC_MANUAL:
             Tempo = Tempo_Manual();
-            if (!Pedido_Desligar) Temperatura = Temperatura_Manual();
-            Vel_ventilador = VENT_PADRAO;   // PDF pag. 7: ventilador padrao 80%
+            if (!Pedido_Desligar) 
+              Temperatura = Temperatura_Manual();
+            Vel_ventilador = VENT_PADRAO;   
             break;
           case FUNC_DESCONGELAR:
             Temperatura = TEMP_DESC;
@@ -248,7 +248,8 @@ int main(void)
             break;
           case FUNC_RECEITA:
             Pos_Receita = Escolhe_Receita();
-            if (Pedido_Desligar) break;
+            if (Pedido_Desligar) 
+              break;
             n_incremento = Altera_Quantidade(Dados_da_Receita[Pos_Receita][COL_QUANTIDADE]);
             Tempo = Soma_tempo(Dados_da_Receita[Pos_Receita][COL_TEMPO], n_incremento);
             Temperatura = Dados_da_Receita[Pos_Receita][COL_TEMPERATURA];
@@ -277,7 +278,7 @@ int main(void)
           Exibir_Tela(texto, porta ? "LIGAR p/ iniciar" : "Feche a porta!");
           entrar = 0;
         }
-        if (ev == LIGAR_TOQUE && porta) { // PDF pag. 6: toque em LIGAR inicia o programa
+        if (ev == LIGAR_TOQUE && porta) { 
           // Contadores zerados aqui (e nao no "entrar" dos estados),
           // senao reiniciariam toda vez que retomar da pausa
           preaq_ms = 0;
@@ -287,7 +288,7 @@ int main(void)
           desc_prox_ms = (uint32_t)ALERTA_DESC * 1000;   // primeiro alerta do descongelar aos 2 min
           virar_avisado = 0;
           virar_alerta = 0;
-          // Descongelar nao tem pre-aquecimento (PDF pag. 17)
+         
           estado = (funcao == FUNC_DESCONGELAR) ? EST_COZINHANDO : EST_PREAQUEC;
           entrar = 1;
         }
@@ -317,8 +318,7 @@ int main(void)
           LCD_Print(texto);
           temp_tela = temp_atual;
         }
-
-        // PDF pag. 10: so o aquecedor ligado; o alvo sobe em rampa de 20 s
+        
         PWM_Fan(0);
         PWM_Aquecedor(Duty_Com_Quantidade(
             Duty_Aquecedor(temp_atual, Alvo_Rampa(temp_inicial, Temperatura, preaq_ms)), n_incremento));
@@ -356,7 +356,6 @@ int main(void)
           break;
         }
 
-        // PDF pag. 17: no descongelar, a cada 2 min pede para o operador avaliar o alimento.
         // Alerta luminoso (LED PA1 piscando devagar); fan e aquecedor continuam ligados.
         if (funcao == FUNC_DESCONGELAR && !desc_pergunta && coz_ms >= desc_prox_ms) {
           desc_pergunta = 1;
@@ -404,7 +403,7 @@ int main(void)
           LCD_SetCursor(0, 0);
           LCD_Print(texto);
         }
-        // PDF pag. 16: receitas com "virar na metade" dao alerta luminoso na metade do tempo.
+       
         // O cozimento continua; o alerta acaba com um toque em LIGAR (ok) ou abrindo a porta.
         if (flag_virar && !virar_avisado && coz_ms * 2 >= Tempo * 1000) {
           virar_avisado = 1;
