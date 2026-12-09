@@ -40,6 +40,36 @@ uint8_t Duty_Aquecedor(uint16_t atual, uint16_t alvo){
     return (uint8_t)duty;
 }
 
+/* ---------------------------------------------------------------------------
+ * LEDs - alerta (PA1, acende em nivel ALTO) e ligado (PC13, LED da placa, acende em nivel BAIXO)
+ * ------------------------------------------------------------------------- */
+void LED_Init(void){
+    GPIO_InitTypeDef g = {0};
+
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOC_CLK_ENABLE();
+
+    g.Mode  = GPIO_MODE_OUTPUT_PP;
+    g.Pull  = GPIO_NOPULL;
+    g.Speed = GPIO_SPEED_FREQ_LOW;
+
+    g.Pin = LED_ALERTA_PIN;
+    HAL_GPIO_Init(LED_ALERTA_PORT, &g);
+    g.Pin = LED_LIGADO_PIN;
+    HAL_GPIO_Init(LED_LIGADO_PORT, &g);
+
+    LED_Alerta(0);
+    LED_Ligado(0);
+}
+
+void LED_Alerta(uint8_t ligar){
+    HAL_GPIO_WritePin(LED_ALERTA_PORT, LED_ALERTA_PIN, ligar ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+void LED_Ligado(uint8_t ligar){
+    HAL_GPIO_WritePin(LED_LIGADO_PORT, LED_LIGADO_PIN, ligar ? GPIO_PIN_RESET : GPIO_PIN_SET); // invertido
+}
+
 // Alvo do pre-aquecimento ao longo da rampa (PDF pag. 10):
 // sobe em linha reta de t0 (temperatura ao iniciar) ate tf em PREAQ_T_MIN_MS
 uint16_t Alvo_Rampa(uint16_t t0, uint16_t tf, uint32_t ms){

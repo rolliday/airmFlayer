@@ -133,6 +133,7 @@
 #define LED_ALERTA_PIN   GPIO_PIN_1     // acende em nivel ALTO
 #define LED_LIGADO_PORT  GPIOC
 #define LED_LIGADO_PIN   GPIO_PIN_13    // LED da placa, acende em nivel BAIXO
+#define LED_T_PISCA      250            // ms entre piscadas do alerta
 
 /* ---------------------------------------------------------------------------
  * Sensor de temperatura (potenciometro da maquete) - PA0 / ADC1_IN0
@@ -211,6 +212,9 @@ void     PWM_Fan(uint8_t pct);
 void     PWM_Aquecedor(uint8_t pct);
 uint8_t  Duty_Aquecedor(uint16_t atual, uint16_t alvo);
 uint16_t Alvo_Rampa(uint16_t t0, uint16_t tf, uint32_t ms);
+void     LED_Init(void);
+void     LED_Alerta(uint8_t ligar);
+void     LED_Ligado(uint8_t ligar);
 
 // LCD.c
 void LCD_Init(void);

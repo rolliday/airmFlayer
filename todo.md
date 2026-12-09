@@ -21,8 +21,8 @@
 - [ ] Decidir o comportamento quando a quantidade fica abaixo da padrão (ignorar ou reduzir) e tratar o caso negativo
 - [ ] Quantidade também deve afetar a potência do aquecedor (duty do PWM)
 - [ ] Descongelar: definir `Tempo` (hoje fica o valor do ciclo anterior)
-- [ ] Descongelar: laço de alerta sonoro a cada 2 min perguntando se continua ou finaliza
-- [ ] Virar na metade: usar `flag_virar` para dar alerta sonoro/luminoso na metade do tempo
+- [ ] Descongelar: laço de alerta luminoso (LED PA1) a cada 2 min perguntando se continua ou finaliza
+- [ ] Virar na metade: usar `flag_virar` para dar alerta luminoso (LED PA1) na metade do tempo
 - [ ] `Tempo_Manual` e `Temperatura_Manual`: mostrar o valor no LCD
 - [x] Unificar `TEMPO_MIN` (main = 30, `Botoes_Ajuste_Manual.c` = 0); o PDF pede 0 — ficou 0 em `airm_flayer.h`
 
@@ -42,7 +42,7 @@
 - [x] **Pré-aquecimento**: só aquecedor ligado até atingir a temperatura alvo, rampa mínima de 20 s (descongelar pula esta etapa)
 - [x] **Contagem do tempo** com `HAL_GetTick()` ou interrupção de timer (sem `HAL_Delay`), iniciando só após o pré-aquecimento
 - [x] **Tela durante o cozimento**: tempo restante (mm:ss), temperatura atual/alvo e etapa
-- [ ] **Fim do ciclo**: desligar tudo e alerta com buzzer/LED
+- [x] **Fim do ciclo**: desligar tudo e alerta com o LED (PA1)
 - [ ] **LEDs de estado** (ligado, aquecendo, ventilador, alerta)
 - [ ] Bloquear ajustes de tempo/temperatura enquanto houver alimento em preparo
 

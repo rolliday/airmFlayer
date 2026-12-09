@@ -68,6 +68,7 @@ static void Exibir_Tela(const char *linha0, const char *linha1);
 static void Atuadores_Desligar(void){
   PWM_Fan(0);
   PWM_Aquecedor(0);
+  LED_Alerta(0);
 }
 
 // Limpa o LCD e escreve as duas linhas
@@ -106,6 +107,8 @@ int main(void)
   uint32_t t_ult = 0;                  // tick da volta anterior do loop (para somar tempo)
   uint32_t seg_tela = 0;               // segundos ja escritos no LCD
   uint32_t agora;
+  uint32_t t_pisca = 0;                // tick da ultima troca do LED de alerta
+  uint8_t  led_aceso = 0;
   char texto[32];       // 16 colunas + folga (o sprintf nao estoura se um valor vier maior)
   /* USER CODE END 1 */
 
@@ -131,6 +134,7 @@ int main(void)
   PWM_Init();                            // TIM3 CH1/CH2 rodando com duty 0
   btn_init();
   porta_init();
+  LED_Init();
   LCD_Init();
   /* USER CODE END 2 */
 
@@ -363,13 +367,23 @@ int main(void)
         break;
 
       case EST_FIM:
+        agora = HAL_GetTick();
         if (entrar) {
-          Atuadores_Desligar();
+          Atuadores_Desligar();           // desliga fan e aquecedor
           Exibir_Tela("Pronto!", "LIGAR p/ menu");
+          led_aceso = 1;
+          LED_Alerta(1);
+          t_pisca = agora;
           entrar = 0;
         }
-        // TODO: alerta luminoso (LED PA1)
+        // Alerta luminoso: pisca o LED ate o operador tocar em LIGAR
+        if (agora - t_pisca >= LED_T_PISCA) {
+          t_pisca = agora;
+          led_aceso = !led_aceso;
+          LED_Alerta(led_aceso);
+        }
         if (ev == LIGAR_TOQUE) {
+          LED_Alerta(0);
           estado = EST_MENU;
           entrar = 1;
         }
